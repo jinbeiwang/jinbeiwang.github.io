@@ -1,0 +1,1387 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SDTMIG v4.0 深度报告 · 从 3.4 到 4.0 的结构性迁移</title>
+<style>
+:root{
+  --bg:#f5f7f8;
+  --card:#ffffff;
+  --ink:#17242f;
+  --ink-2:#4f6272;
+  --ink-3:#7b8b98;
+  --line:rgba(15,43,70,.12);
+  --line-strong:rgba(15,43,70,.22);
+  --navy:#0f2b46;
+  --navy-2:#1c4a6e;
+  --teal:#0f6e56;
+  --teal-soft:#e3f2ec;
+  --amber:#8a5a0b;
+  --amber-soft:#fbf1dc;
+  --red:#a32d2d;
+  --red-soft:#faeaea;
+  --blue-soft:#e8f0f7;
+  --radius:14px;
+  --mono:"Cascadia Code","Consolas","SFMono-Regular",monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Source Han Sans SC","Noto Sans SC","Microsoft YaHei",-apple-system,"Segoe UI",sans-serif;
+  font-size:15.5px;line-height:1.8;-webkit-font-smoothing:antialiased;
+}
+#progress{position:fixed;top:0;left:0;height:3px;width:0;background:var(--teal);z-index:99;transition:width .1s linear}
+.shell{display:grid;grid-template-columns:264px minmax(0,1fr);min-height:100vh}
+aside{
+  position:sticky;top:0;height:100vh;overflow-y:auto;background:#fff;
+  border-right:1px solid var(--line);padding:30px 20px 40px;
+}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.brand-mark{width:30px;height:30px;border-radius:8px;background:var(--navy);position:relative;flex:0 0 auto}
+.brand-mark::before{content:"";position:absolute;left:8px;top:9px;width:14px;height:3px;background:#fff;box-shadow:0 6px 0 #7fb8a8,0 12px 0 #fff}
+.brand-text{font-size:14px;font-weight:700;letter-spacing:.02em;color:var(--navy)}
+.brand-sub{font-size:11.5px;color:var(--ink-3);letter-spacing:.08em;margin:0 0 22px 40px}
+.toc-label{font-size:11px;letter-spacing:.14em;color:var(--ink-3);margin:0 0 10px 10px}
+.toc{list-style:none;margin:0;padding:0}
+.toc a{
+  display:block;padding:7px 10px;border-radius:8px;color:var(--ink-2);
+  text-decoration:none;font-size:13.5px;border-left:2px solid transparent;
+}
+.toc a:hover{background:var(--blue-soft);color:var(--navy)}
+.toc a.active{background:var(--teal-soft);color:var(--teal);border-left-color:var(--teal);font-weight:600}
+.toc .num{display:inline-block;width:22px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.toc a.active .num{color:var(--teal)}
+.side-foot{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);font-size:11.5px;color:var(--ink-3);line-height:1.7}
+main{min-width:0}
+.wrap{max-width:1000px;margin:0 auto;padding:44px 46px 80px}
+.hero{padding:14px 0 30px;border-bottom:1px solid var(--line)}
+.eyebrow{font-size:11.5px;letter-spacing:.16em;color:var(--teal);font-weight:600;margin-bottom:14px}
+h1{font-size:38px;line-height:1.3;letter-spacing:-.01em;color:var(--navy);margin:0 0 12px;font-weight:700}
+.lede{font-size:19px;line-height:1.65;color:var(--ink-2);margin:0 0 22px;max-width:820px}
+.meta{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:12.5px;color:var(--ink-3)}
+.meta b{color:var(--ink-2);font-weight:600}
+.status-strip{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,1fr);gap:12px;margin:26px 0 8px}
+.status-main{
+  background:var(--navy);color:#fff;border-radius:var(--radius);padding:20px 22px;
+}
+.status-main .k{font-size:11px;letter-spacing:.14em;color:#a9c6d8;margin-bottom:6px}
+.status-main .v{font-size:24px;font-weight:700;line-height:1.3;margin-bottom:4px}
+.status-main .d{font-size:12.5px;color:#c7d8e4;line-height:1.6}
+.status-cell{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px}
+.status-cell .k{font-size:11.5px;color:var(--ink-3);margin-bottom:6px}
+.status-cell .v{font-size:19px;font-weight:700;color:var(--navy);line-height:1.35}
+.status-cell .d{font-size:12px;color:var(--ink-2);margin-top:4px;line-height:1.6}
+.section{margin-top:58px;scroll-margin-top:24px}
+.sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:8px}
+.sec-num{font-size:12px;font-weight:700;color:var(--teal);letter-spacing:.08em;font-variant-numeric:tabular-nums}
+h2{font-size:26px;line-height:1.4;color:var(--navy);margin:0;font-weight:700;letter-spacing:-.005em}
+.sec-sub{color:var(--ink-3);font-size:13.5px;margin:0 0 22px 40px}
+h3{font-size:18.5px;color:var(--navy);margin:34px 0 10px;font-weight:700}
+h4{font-size:15.5px;color:var(--navy);margin:22px 0 8px;font-weight:700}
+p{margin:0 0 14px}
+ul,ol{margin:0 0 16px;padding-left:22px}
+li{margin:5px 0}
+strong{font-weight:700;color:var(--navy)}
+a{color:var(--navy-2)}
+.small{font-size:12.5px;color:var(--ink-3)}
+.mono{font-family:var(--mono);font-size:.92em;background:#eef2f5;padding:1px 5px;border-radius:4px;white-space:nowrap}
+.cite{
+  display:inline-block;font-size:10.5px;line-height:1.5;padding:0 4px;margin-left:3px;
+  border-radius:4px;background:var(--blue-soft);color:var(--navy-2);text-decoration:none;
+  font-weight:600;vertical-align:2px;letter-spacing:.02em;
+}
+.cite:hover{background:var(--navy);color:#fff}
+.infer{font-size:11px;color:var(--amber);border:1px solid #e3c98d;background:var(--amber-soft);border-radius:4px;padding:0 4px;margin-left:3px;white-space:nowrap}
+.note,.warn,.risk,.ok{
+  border-radius:10px;padding:16px 18px;margin:18px 0;font-size:14px;line-height:1.75;
+  border:1px solid var(--line);border-left-width:4px;background:#fff;
+}
+.note{border-left-color:var(--navy-2)}
+.warn{border-left-color:var(--amber);background:#fffdf7}
+.risk{border-left-color:var(--red);background:#fffafa}
+.ok{border-left-color:var(--teal);background:#fafdfb}
+.note .t,.warn .t,.risk .t,.ok .t{display:block;font-weight:700;margin-bottom:4px;color:var(--navy)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:20px 0 6px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:15px 16px}
+.kpi .k{font-size:11.5px;color:var(--ink-3);line-height:1.5;margin-bottom:6px}
+.kpi .v{font-size:20px;font-weight:700;color:var(--navy);line-height:1.3}
+.kpi .d{font-size:11.5px;color:var(--ink-2);margin-top:3px;line-height:1.55}
+.timeline{list-style:none;margin:22px 0 8px;padding:0 0 0 26px;border-left:1px solid var(--line-strong)}
+.timeline li{position:relative;padding:0 0 20px 4px;margin:0}
+.timeline li::before{
+  content:"";position:absolute;left:-31px;top:8px;width:9px;height:9px;border-radius:50%;
+  background:#fff;border:2px solid var(--ink-3);
+}
+.timeline li.done::before{background:var(--ink-3);border-color:var(--ink-3)}
+.timeline li.now::before{background:var(--amber);border-color:var(--amber);box-shadow:0 0 0 4px #fbf1dc}
+.timeline li.next::before{background:#fff;border-color:var(--teal)}
+.timeline .when{font-size:12px;font-weight:700;color:var(--teal);letter-spacing:.02em}
+.timeline .what{font-size:14.5px;color:var(--ink);margin-top:1px}
+.timeline .why{font-size:12.5px;color:var(--ink-3);margin-top:2px}
+.table-wrap{overflow-x:auto;margin:16px 0 20px;border:1px solid var(--line);border-radius:10px;background:#fff}
+table{border-collapse:collapse;width:100%;min-width:620px;font-size:13.5px;line-height:1.65}
+th,td{text-align:left;padding:10px 13px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#eef2f6;color:var(--navy);font-weight:700;font-size:12.5px;letter-spacing:.01em;white-space:nowrap}
+tr:last-child td{border-bottom:none}
+tbody tr:hover{background:#fafcfc}
+td code,th code{font-family:var(--mono);font-size:12.5px;background:#eef2f5;padding:1px 4px;border-radius:3px}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:20px;white-space:nowrap;line-height:1.7}
+.tag.core{background:var(--teal-soft);color:var(--teal)}
+.tag.ext{background:var(--amber-soft);color:var(--amber)}
+.tag.tbd{background:#eceff2;color:var(--ink-2)}
+.tag.risk{background:var(--red-soft);color:var(--red)}
+.tag.new{background:var(--blue-soft);color:var(--navy-2)}
+.layer-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:20px 0}
+.layer{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px 20px 16px;position:relative}
+.layer .rank{font-size:11px;letter-spacing:.1em;color:var(--ink-3);margin-bottom:6px}
+.layer h3{margin:0 0 8px;font-size:18px}
+.layer p{font-size:13.5px;color:var(--ink-2);margin-bottom:10px}
+.layer .impact{font-size:12px;color:var(--ink-3);border-top:1px dashed var(--line);padding-top:9px;margin-top:10px}
+.layer.hot{border-top:3px solid var(--red)}
+.layer.mid{border-top:3px solid var(--amber)}
+.layer.doc{border-top:3px solid var(--navy-2)}
+.layer.model{border-top:3px solid var(--teal)}
+.cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:18px 0;background:#fff}
+.cmp>div{padding:18px 20px}
+.cmp .old{background:#fbfbfa;border-right:1px solid var(--line)}
+.cmp .new{background:#f7fcf9}
+.cmp h4{margin:0 0 10px;font-size:14px;display:flex;align-items:center;gap:8px}
+.cmp ul{padding-left:18px;margin:0;font-size:13px;color:var(--ink-2)}
+.cmp li{margin:6px 0}
+.chip{font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:20px;letter-spacing:.04em}
+.chip.old{background:#eceff2;color:var(--ink-2)}
+.chip.new{background:var(--teal-soft);color:var(--teal)}
+.code-wrap{position:relative;margin:14px 0 18px}
+pre{
+  margin:0;background:#101d28;color:#dbe7ef;border-radius:10px;padding:16px 18px;
+  overflow-x:auto;font-family:var(--mono);font-size:12.5px;line-height:1.75;
+}
+pre .c{color:#7fa3b8}
+pre .k{color:#f0b46e}
+pre .s{color:#9fd3b8}
+.copy{
+  position:absolute;top:8px;right:8px;font-size:11px;padding:3px 8px;border-radius:5px;
+  border:1px solid #33505f;background:#1a2c3a;color:#b9cfdd;cursor:pointer;
+}
+.copy:hover{background:#24404f;color:#fff}
+.steps{counter-reset:s;list-style:none;padding:0;margin:18px 0}
+.steps li{position:relative;padding:0 0 16px 40px;counter-increment:s;margin:0}
+.steps li::before{
+  content:counter(s);position:absolute;left:0;top:3px;width:24px;height:24px;border-radius:50%;
+  background:var(--teal-soft);color:var(--teal);font-size:12px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+}
+.steps b{display:block;color:var(--navy);font-size:14.5px;margin-bottom:1px}
+.steps span{font-size:13px;color:var(--ink-2)}
+.ref-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}
+.ref{background:#fff;border:1px solid var(--line);border-radius:10px;padding:15px 16px}
+.ref .rid{font-size:11px;font-weight:700;color:var(--teal);letter-spacing:.06em}
+.ref .rt{font-size:13.5px;font-weight:700;color:var(--navy);line-height:1.5;margin:3px 0 4px}
+.ref .rm{font-size:11.5px;color:var(--ink-3);line-height:1.6}
+.ref .rl{margin-top:7px;font-size:11.5px;display:flex;flex-wrap:wrap;gap:10px}
+.ref .rl a{color:var(--navy-2);text-decoration:none;border-bottom:1px solid var(--line-strong)}
+.ref .rl a:hover{border-bottom-color:var(--navy)}
+.glossary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 26px;margin:16px 0}
+.glossary dt{font-weight:700;color:var(--navy);font-size:13.5px;margin-top:11px}
+.glossary dd{margin:1px 0 0;font-size:13px;color:var(--ink-2);line-height:1.65}
+footer{margin-top:64px;padding-top:22px;border-top:1px solid var(--line);font-size:12px;color:var(--ink-3);line-height:1.8}
+#top{position:fixed;right:22px;bottom:22px;width:38px;height:38px;border-radius:50%;border:1px solid var(--line-strong);background:#fff;color:var(--navy);cursor:pointer;display:none;z-index:20;font-size:16px}
+#top.show{display:block}
+@media (max-width:1080px){
+  .wrap{padding:36px 28px 70px}
+  h1{font-size:32px}
+  .status-strip{grid-template-columns:1fr 1fr}
+  .status-main{grid-column:1 / -1}
+  .kpis{grid-template-columns:1fr 1fr}
+}
+@media (max-width:900px){
+  body{overflow-x:hidden}
+  .shell{display:block}
+  aside{position:static;height:auto;border-right:none;border-bottom:1px solid var(--line);padding:18px 18px 12px}
+  .brand-sub{margin-bottom:12px}
+  .toc{display:flex;flex-wrap:wrap;overflow:visible;gap:2px 4px;padding-bottom:8px}
+  .toc a{white-space:nowrap;border-left:none;border-bottom:2px solid transparent;padding:5px 8px;font-size:12.5px}
+  .toc a.active{border-left:none;border-bottom-color:var(--teal)}
+  .side-foot{display:none}
+  .wrap{padding:26px 18px 64px}
+  h1{font-size:25px}
+  .lede{font-size:16.5px}
+  .status-strip{grid-template-columns:1fr}
+  .status-main .v{font-size:21px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .layer-grid,.ref-grid,.glossary{grid-template-columns:1fr}
+  .cmp{grid-template-columns:1fr}
+  .cmp .old{border-right:none;border-bottom:1px solid var(--line)}
+  .sec-sub{margin-left:0}
+}
+@media print{
+  #progress,#top,.copy,aside{display:none!important}
+  .shell{display:block}
+  body{background:#fff;font-size:11pt}
+  .wrap{max-width:none;padding:0}
+  .section{page-break-inside:auto}
+  h2{page-break-after:avoid}
+  .table-wrap,pre,.layer,.ref{page-break-inside:avoid}
+  a{color:#000;text-decoration:none}
+}
+
+.fig{margin:20px 0 8px;padding:14px 12px 6px;background:#fff;border:1px solid var(--line);border-radius:10px}
+.fig svg{display:block;width:100%;height:auto}
+.figcap{font-size:11.5px;color:var(--ink-3);margin:2px 4px 8px}
+.cite-local{color:var(--ink-3);border-bottom:1px dashed var(--line-strong);cursor:default}
+.badge-row{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.badge{font-size:11.5px;background:var(--blue-soft);color:var(--navy-2);border-radius:6px;padding:3px 9px}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div class="shell">
+<aside>
+  <div class="brand"><div class="brand-mark"></div><div class="brand-text">SDTMIG v4.0</div></div>
+  <p class="brand-sub">DOSSIER · 2026.12</p>
+  <p class="toc-label">目录</p>
+  <ul class="toc">
+    <li><a href="#status"><span class="num">01</span>版本状态</a></li>
+    <li><a href="#draft"><span class="num">02</span>“draft 已发布”辨析</a></li>
+    <li><a href="#layers"><span class="num">03</span>变化全景</a></li>
+    <li><a href="#nsv"><span class="num">04</span>SUPP-- → NS--</a></li>
+    <li><a href="#dc"><span class="num">05</span>DC 与多次参与</a></li>
+    <li><a href="#domains"><span class="num">06</span>EA / GI / 扩展域</a></li>
+    <li><a href="#vars"><span class="num">07</span>变量增删与命名</a></li>
+    <li><a href="#metadata"><span class="num">08</span>元数据重构</a></li>
+    <li><a href="#baseline"><span class="num">09</span>3.4 基线</a></li>
+    <li><a href="#why"><span class="num">10</span>为什么这样变</a></li>
+    <li><a href="#bc"><span class="num">11</span>BC 与 360i</a></li>
+    <li><a href="#core"><span class="num">12</span>CORE 与可执行规则</a></li>
+    <li><a href="#assets"><span class="num">13</span>本地资产与接入</a></li>
+    <li><a href="#actions"><span class="num">14</span>迁移行动清单</a></li>
+    <li><a href="#evidence"><span class="num">15</span>证据与口径冲突</a></li>
+    <li><a href="#refs"><span class="num">16</span>参考资料库</a></li>
+    <li><a href="#glossary"><span class="num">17</span>术语表</a></li>
+  </ul>
+  <div class="side-foot">证据截止 2026-12-02<br>9 份原文 PDF 已本地归档<br>非 CDISC 官方译本</div>
+</aside>
+
+<main>
+<div class="wrap">
+
+<header class="hero">
+  <div class="eyebrow">CDISC FOUNDATIONAL STANDARDS · 研究包</div>
+  <h1>SDTMIG v4.0 深度报告</h1>
+  <p class="lede">从 3.4 到 4.0，不是一次版本号更新，而是一次结构性迁移：数据组织方式、建模能力、变量集合与元数据文档同时改写。</p>
+  <div class="meta">
+    <span><b>编制</b> 2026-12-01</span>
+    <span><b>证据截止</b> 2026-12-02</span>
+    <span><b>原文</b> 9 份官方 / PHUSE / PharmaSUG 文件</span>
+    <span><b>引用</b> A1–A13、B1–B3、C1–C4</span>
+  </div>
+
+  <div class="status-strip">
+    <div class="status-main">
+      <div class="k">CURRENT STATUS</div>
+      <div class="v">Draft · 评审处理中</div>
+      <div class="d">CDISC 官方状态：Resolving Public Review Comments。正式版尚未发布，不能用于现行递交。</div>
+    </div>
+    <div class="status-cell">
+      <div class="k">计划发布</div>
+      <div class="v">2027 · Q2</div>
+      <div class="d">2026-10 Interchange 4A.2 口径；官方 roadmap 窗口 2027-02-01 至 03-01</div>
+    </div>
+    <div class="status-cell">
+      <div class="k">FDA 现行要求</div>
+      <div class="v">v3.4</div>
+      <div class="d">2025-03-15 起强制；v4.0 未列入 Data Standards Catalog</div>
+    </div>
+  </div>
+</header>
+
+<section class="section" id="status">
+  <div class="sec-head"><span class="sec-num">01</span><h2>版本状态：现在到底在哪一步</h2></div>
+  <p class="sec-sub">先确认事实，再谈变化。版本状态决定这份报告能怎么用。</p>
+
+  <div class="kpis">
+    <div class="kpi"><div class="k">最新正式版</div><div class="v">v3.4</div><div class="d">2021-11-29 发布，配 SDTM v2.0</div></div>
+    <div class="kpi"><div class="k">v4.0 官方状态</div><div class="v">Resolving PR</div><div class="d">评审意见处理中，非 published</div></div>
+    <div class="kpi"><div class="k">主范围评审</div><div class="v">2026-04-06</div><div class="d">已关闭；扩展范围另评</div></div>
+    <div class="kpi"><div class="k">扩展范围截止</div><div class="v">2026-12-12</div><div class="d">CC / RS 拆分专项</div></div>
+  </div>
+
+  <p>CDISC 官网的 SDTMIG 标准页目前仍把 <strong>v3.4（2021-11-29）</strong> 列为最新正式版本<a class="cite" href="#ref-A1">A1</a>；v4.0 的独立页面只显示一行状态：<strong>“Resolving Public Review Comments”</strong><a class="cite" href="#ref-A2">A2</a>。Standards in Development 页面把 v4.0 的预计出版年份标为 <strong>2027</strong><a class="cite" href="#ref-A3">A3</a>。</p>
+
+  <p>时间线在 2026 年发生过一次明显后移。2026-02 的官方公开评审说明里，目标还是“Q4 2026 出版”<a class="cite" href="#ref-A7">A7</a>；到 2026-10 的 US Interchange，4A.2 已改为 <strong>Q2 2027</strong>，并注明“取决于公开评审意见的处理”<a class="cite" href="#ref-A8">A8</a>。官方 roadmap（2026-08-20 生成）给出的窗口是：公开评审 2026-02-05 至 2027-01-29，出版 2027-02-01 至 2027-03-01<a class="cite" href="#ref-A4">A4</a>。</p>
+
+  <ul class="timeline">
+    <li class="done"><div class="when">2020</div><div class="what">项目立项，确定为 major revision</div><div class="why">上一版 3.4 仍属增量修订；4.0 从一开始就按“重构”设计</div></li>
+    <li class="done"><div class="when">2021-10 — 2025-03</div><div class="what">Draft 开发</div><div class="why">与 SDTM v3.0、SENDIG v4.0 并行</div></li>
+    <li class="done"><div class="when">2025-04 — 2026-02</div><div class="what">内部评审与意见处理</div><div class="why">CDISC 治理组、FDA TLC 等参与</div></li>
+    <li class="done"><div class="when">2026-02-05</div><div class="what">公开评审启动</div><div class="why">SDTM v3.0、SDTMIG v4.0、SENDIG v4.0 及相关规则同时开放</div></li>
+    <li class="done"><div class="when">2026-04-06</div><div class="what">主范围公开评审关闭</div><div class="why">draft 文件与 JIRA 意见通道关闭</div></li>
+    <li class="now"><div class="when">2026-10 — 2027-01</div><div class="what">评审意见处理</div><div class="why">官方状态即处于此阶段；扩展范围仍在推进</div></li>
+    <li class="next"><div class="when">2026-12-12</div><div class="what">CC / RS 扩展范围评审截止</div><div class="why">单独评审，定稿后并入 v4.0</div></li>
+    <li class="next"><div class="when">2027 Q2</div><div class="what">计划发布</div><div class="why">4A.2 口径；roadmap 窗口为 2027-02 至 03</div></li>
+  </ul>
+
+  <div class="note">
+    <span class="t">监管口径没有变</span>
+    FDA 对 v3.4 的支持始于 2023-12-13，强制始于 <strong>2025-03-15</strong>；同日终止 v3.2<a class="cite" href="#ref-A13">A13</a>。v4.0 目前不在 Data Standards Catalog 中，因此<strong>在跑项目、近期递交都不能切到 4.0</strong>。FDA 的版本要求按 study start 日期判定，不看“最新版本”。
+  </div>
+
+  <p class="small">关于“CDISC 发布后 FDA 多久跟进”：官方没有承诺时限。<span class="infer">推断</span> 从 v3.4 的节奏看（2021-11 发布 → 2023-12 支持 → 2025-03 强制），监管落地通常以年计，且晚于标准发布。不要把 CDISC 的 publication date 当成可递交日期。</p>
+</section>
+
+<section class="section" id="draft">
+  <div class="sec-head"><span class="sec-num">02</span><h2>“近期发布了 draft”该怎么理解</h2></div>
+  <p class="sec-sub">这句话一半对、一半需要限定。draft 确实存在，但不是 11 月新发的正式版本。</p>
+
+  <p>CDISC 在 2026 年 2 月发出的公开评审公告写明：SDTM v3.0、SDTMIG v4.0、SENDIG v4.0 及相关规则、POC 数据集进入 Public Review，<strong>评审于 2026-04-06 关闭</strong>；配套 webinar 在 2026-02-18 举行<a class="cite" href="#ref-A6">A6</a><a class="cite" href="#ref-A7">A7</a>。当时的 v4.0 文档放在 CDISC Wiki 上，首页明确标注：<em>“This is a DRAFT standard, which means that it is still in development and not yet ready for provisional or general use.”</em><a class="cite" href="#ref-A6">A6</a></p>
+
+  <p>所以准确表述是：<strong>v4.0 的公开评审 draft 已于 2026 年 2 月发布并完成主范围评审，目前处于意见处理阶段；2026 年 11 月并没有新发一版 SDTMIG draft。</strong></p>
+
+  <h3>2026 年 11 月前后，CDISC 实际发布的是什么</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>日期</th><th>发布物</th><th>与 SDTMIG v4.0 的关系</th></tr></thead>
+      <tbody>
+        <tr><td>2026-11-03</td><td>CORE V1.0 与首批生产级 Open Rules 包（SDTMIG v3.2 / 3.3 / 3.4、FDA Business Rules）<a class="cite" href="#ref-A14">A14</a></td><td>规则引擎的生产版；<strong>不包含 v4.0 规则包</strong></td></tr>
+        <tr><td>2026-11-05</td><td>Biomedical Concepts / SDTM Dataset Specialization 的版本化方案与 BC Groupings 预览</td><td>CDISC 下一阶段（BC）的基础设施，不是 SDTMIG 文本</td></tr>
+        <tr><td>2026-10-20</td><td>TMF Standard Model V1 草案，进入社区评审</td><td>试验主文件标准，与 SDTMIG 无关</td></tr>
+        <tr><td>2026-02 至 2026-12</td><td>SDTMIG v4.0 主范围 + 扩展范围公开评审</td><td>这才是“v4.0 draft”的真实时间窗</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="warn">
+    <span class="t">三个必须加的限定</span>
+    <strong>① draft ≠ 正式版</strong>：Wiki 上的文本仍可能改，变量名和规则都可能调整。<br>
+    <strong>② 主范围评审已结束</strong>：现在不是“去提意见”的窗口，而是“等定稿”。<br>
+    <strong>③ 扩展范围还在评审</strong>：CC / RS 拆分到 2026-12-12，LC、AU/ED/HM/IG 等也在扩展范围内。
+  </div>
+</section>
+
+<section class="section" id="layers">
+  <div class="sec-head"><span class="sec-num">03</span><h2>变化全景：四层，影响从代码到文档</h2></div>
+  <p class="sec-sub">把变更按“会不会改你的程序”排序，而不是按文档章节排序。</p>
+
+  <div class="layer-grid">
+    <div class="layer hot">
+      <div class="rank">LAYER 1 · 最高影响</div>
+      <h3>结构：SUPP-- → NS--</h3>
+      <p>非标准变量从竖表改为横表：一条 parent 记录对应一行，按 <span class="mono">--SEQ</span> 直接 merge，不再 transpose。`QVAL` 恒字符的限制取消，NSV 可为数值型并有独立长度与 codelist。</p>
+      <div class="impact">直接影响：所有 SUPP 宏、合并逻辑、define.xml 生成、验证规则。工作量最大。</div>
+    </div>
+    <div class="layer hot">
+      <div class="rank">LAYER 1 · 最高影响</div>
+      <h3>基线：--BLFL 移除</h3>
+      <p>从模型和全部域规范中删除，不能再用作 parent variable。基线判定由 <span class="mono">--LOBXFL</span>（首次暴露前最后一次非缺失评估）或项目自定义逻辑承接。</p>
+      <div class="impact">直接影响：SDTM spec、ADaM 基线派生、TLF 的基线定义。</div>
+    </div>
+    <div class="layer model">
+      <div class="rank">LAYER 2 · 高影响</div>
+      <h3>建模：DC / EA / GI</h3>
+      <p>新增多次参与（DC）、事件裁决（EA）、消化系统 Findings（GI）三个核心域；扩展范围另含 CC、LC、AU、ED、HM、IG。</p>
+      <div class="impact">直接影响：有新场景的项目要新建域程序；DM 与 DC 的关系需要重新设计。</div>
+    </div>
+    <div class="layer mid">
+      <div class="rank">LAYER 3 · 中影响</div>
+      <h3>变量：增删与改名</h3>
+      <p><span class="mono">SUBJID</span> 进入所有受试者级域；<span class="mono">CRACE</span>/<span class="mono">CETHNIC</span> 加入 DM/DC；<span class="mono">AGERLO</span>/<span class="mono">AGERHI</span> 替代 AGETXT；新增 <span class="mono">--CLASI</span>、<span class="mono">--RSCNT</span>、<span class="mono">--CBRFL</span>、<span class="mono">--TRTCD</span>、<span class="mono">IDVARVLN</span>。</p>
+      <div class="impact">直接影响：spec、映射规则、P21 检查项。注意二手资料变量名有误。</div>
+    </div>
+    <div class="layer doc">
+      <div class="rank">LAYER 4 · 长期影响</div>
+      <h3>文档：元数据重构</h3>
+      <p>规范表拆列、加列、删列；Section 1–4 重写；Root C-code、Variable Group、Variable Relationship 进入正文。通用假设集中，CDISC Notes 退场。</p>
+      <div class="impact">直接影响：读文档的方式、spec 模板、conformance 规则依据、培训材料。</div>
+    </div>
+    <div class="layer doc">
+      <div class="rank">LAYER 4 · 长期影响</div>
+      <h3>战略：最后一版大改</h3>
+      <p>CDISC 计划在 v4.0 后暂停新标准开发，转向 Biomedical Concepts。因此把 LC、CC/RS 拆分、更多形态/生理域塞进了扩展范围。</p>
+      <div class="impact">含义：4.0 之后不会再有 4.1、4.2 这类渐进修订，下一次变化是范式变化。</div>
+    </div>
+  </div>
+
+  <div class="note">
+    <span class="t">一句话抓住本质</span>
+    3.4 是“在旧结构上加东西”；4.0 是“换一套结构，再把旧内容搬进去”。所以迁移成本不在新增域，而在 <strong>SUPP-- 与元数据</strong> 这两件“每个项目都会碰到”的事。
+  </div>
+</section>
+
+<section class="section" id="nsv">
+  <div class="sec-head"><span class="sec-num">04</span><h2>核心改动：SUPP-- → NS--</h2></div>
+  <p class="sec-sub">整个 v4.0 里唯一一个“所有项目都会受影响”的结构性变更。</p>
+
+  <h3>4.1 为什么必须改</h3>
+  <p>SUPPQUAL 的设计是“一个非标准变量一行”，用 QNAM / QLABEL / QVAL 承载。它在 2000 年代够用，但随着变量增多，问题累积成四类<a class="cite" href="#ref-A12">A12</a>：</p>
+  <ul>
+    <li><strong>结构冗余</strong>：一个 parent 记录若带 7 个 NSV，就产生 7 行；数据集膨胀。</li>
+    <li><strong>合并复杂</strong>：必须先 transpose；IDVAR 可能是 <span class="mono">--SEQ</span>、<span class="mono">--TESTCD</span>、<span class="mono">--GRPID</span>，每种都要写不同的 merge 条件；IDVARVAL 是字符，还要转数值。</li>
+    <li><strong>类型丢失</strong>：QVAL 恒为字符，数值型、日期型信息只能以文本存放。</li>
+    <li><strong>元数据弱</strong>：只能靠 Define-XML 的 value-level metadata 描述 QVAL，长度、类型、codelist、origin 无法按变量声明；审阅人必须手动把数据拼回 parent 才能理解。</li>
+  </ul>
+
+  <h3>4.2 结构对比</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>维度</th><th>SUPP--（3.4 及以前）</th><th>NS--（4.0）</th></tr></thead>
+      <tbody>
+        <tr><td>方向</td><td>竖表：一个非标准变量值一行</td><td>横表：parent 一条记录一行（至少一个 NSV 非空）</td></tr>
+        <tr><td>记录对应</td><td>一行可能匹配 parent 多行（IDVAR 可为 --GRPID）</td><td>一行严格对应 parent 一行</td></tr>
+        <tr><td>关联键</td><td>IDVAR + IDVARVAL（字符）</td><td>IDVAR + IDVARVLN（数值）</td></tr>
+        <tr><td>IDVAR 取值</td><td>--SEQ / --TESTCD / --GRPID 等</td><td>通常 --SEQ；SV 用 --VISITNUM；DM 不需要</td></tr>
+        <tr><td>值类型</td><td>QVAL 恒字符</td><td>每个 NSV 可字符或数值</td></tr>
+        <tr><td>长度</td><td>受 QVAL 统一长度限制</td><td>每个 NSV 独立长度</td></tr>
+        <tr><td>Define-XML</td><td>QVAL 的 value-level metadata</td><td>NSV 的 variable-level metadata</td></tr>
+        <tr><td>合并</td><td>transpose + 字符转数值</td><td>直接 merge</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>4.3 SAS 代码的变化</h3>
+  <p>这是最直观的一处。旧流程：</p>
+  <div class="code-wrap"><button class="copy">复制</button><pre><span class="c">/* 3.4：先转置，再转 IDVARVAL 类型，再合并 */</span>
+<span class="k">proc transpose</span> data=suppae out=work.ae_supp;
+  by usubjid idvar idvarval;
+  id qnam;
+  var qval;
+<span class="k">run</span>;
+
+<span class="k">data</span> ae_merged;
+  <span class="k">merge</span> ae ae_supp;
+  by usubjid aeseq;
+<span class="k">run</span>;</pre></div>
+
+  <p>新流程：</p>
+  <div class="code-wrap"><button class="copy">复制</button><pre><span class="c">/* 4.0：IDVARVLN 已是数值，直接按 --SEQ 合并 */</span>
+<span class="k">data</span> ae_merged;
+  <span class="k">merge</span> ae nsae;
+  by usubjid aeseq;
+<span class="k">run</span>;</pre></div>
+  <p class="small">代码示例来自 CDISC 2026 Interchange 5A.1<a class="cite" href="#ref-A12">A12</a>。省掉的不只是 transpose，还有“IDVAR 不是 --SEQ 时怎么办”的分支逻辑。</p>
+
+  <h3>4.4 NS-- 的实现规则（写程序前必须知道）</h3>
+  <ol class="steps">
+    <li><b>一条 parent 记录对应一条 NS-- 记录</b><span>且该记录至少有一个 NSV 非空；全空的 NSV 行不应存在。</span></li>
+    <li><b>IDVAR 通常等于 --SEQ</b><span>因为 --SEQ 是 parent 记录的唯一序号。SV 用 <span class="mono">--VISITNUM</span>；DM 因 STUDYID + RDOMAIN + USUBJID 已足够，NSDM 的 IDVAR / IDVARVLN 留空。</span></li>
+    <li><b>每个域最多一个 NS--</b><span>命名沿用 SUPP 规则：AE → NSAE，HO → NSHO。域被拆分时镜像命名，如 FAMH → NSFAMH。</span></li>
+    <li><b>NSV 命名按 Section 4.2.3</b><span>不能用保留名，也不能与标准变量冲突；命名需能表达含义。</span></li>
+    <li><b>Role 只有四类</b><span>NS Identifier / NS Timing / NS Qualifier / NS Rule。不再沿用 SUPP 时代的模糊角色。</span></li>
+    <li><b>类型与长度按需声明</b><span>字符或数值均可；200 字符规则沿用 Section 4.3.6；多值 qualifier 走 Section 4.3.5.1。某些数据类型不应作为 NSV（原文未展开，需查规范表）。</span></li>
+    <li><b>Define-XML 必须完整</b><span>每个 NSV 的 label、type、length、codelist、origin、role 都要有 variable-level metadata；不能再靠 QNAM 的 value-level 描述。</span></li>
+    <li><b>克制使用</b><span>NSV 变简单了，不代表什么都可以往里塞。先判断是否应进标准域或 TAUG；SUPP 时代“滥用”的问题不会因为结构变好而消失。</span></li>
+  </ol>
+
+  <h3>4.5 NSDM 是最特殊的那个</h3>
+  <p>DM 只有一条记录，STUDYID + RDOMAIN + USUBJID 已能唯一定位，因此 NSDM 的 IDVAR 与 IDVARVLN 都为空。示例：SUPPDM 里用多行竖排的多个 RACE 值，在 NSDM 里变成一行两列（RACE1、RACE2）<a class="cite" href="#ref-A12">A12</a>。</p>
+
+  <div class="risk">
+    <span class="t">迁移时最容易踩的四个坑</span>
+    <strong>①</strong> 只改结构、不改 Define-XML：NSV 仍然没有变量级元数据，验证会报。<br>
+    <strong>②</strong> 沿用 SUPP 的 IDVAR 习惯：NS-- 的 IDVAR 必须收敛到 --SEQ（SV 例外），不能再按 --GRPID 关联。<br>
+    <strong>③</strong> 长度照抄 QVAL：NSV 应声明自己的长度，否则字符截断。<br>
+    <strong>④</strong> 把“能放 NSV”当成“该放 NSV”：关键分析变量仍应进标准域，否则审阅与 ADaM 都可追溯性受损。
+  </div>
+</section>
+
+<section class="section" id="dc">
+  <div class="sec-head"><span class="sec-num">05</span><h2>DC：多次参与终于有标准答案</h2></div>
+  <p class="sec-sub">这是 3.4 时代最依赖 FDA sdTCG 和项目自定义的领域，也是 v4.0 改动最“有业务价值”的部分。</p>
+
+  <h3>5.1 一个拖了十年的问题</h3>
+  <p>DC 的历史可以追到 2014 年 PHUSE 白皮书；2015–2016 年 CDISC 子团队向 FDA 提出三种结构方案；2017–2020 年的第一工作组因为时间不够，错过了 3.3 和 3.4；2020 年后的第二工作组才把全部用例建模完成<a class="cite" href="#ref-A10">A10</a>。所以它不是“突然加出来的域”，而是被两版 IG 跳过后补上的债。</p>
+
+  <h3>5.2 规则清单</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>规则</th><th>要点</th><th>为什么</th></tr></thead>
+      <tbody>
+        <tr><td>使用条件</td><td>至少 1 名受试者多次参与时才用；无多次参与<strong>不得提交</strong> DC</td><td>避免把单次参与的研究也拆成两套结构</td></tr>
+        <tr><td>覆盖范围</td><td>DC 必须包含 DM 中的所有受试者</td><td>保证 DC 是完整参与集合，而不是“只有多次参与的人”</td></tr>
+        <tr><td>DM 与 DC</td><td>DM 仍一个 USUBJID 一条（summary）；DC 每次参与一条</td><td>保持 DM 的向后兼容，审阅仍从 DM 起步</td></tr>
+        <tr><td>标识</td><td>USUBJID 全程一个；SUBJID 每次参与不同；DCSEQ 必填</td><td>参与级唯一性靠 SUBJID + DCSEQ</td></tr>
+        <tr><td>身体部位</td><td>FOCID 用于不同焦点（如左眼/右眼）分别入组</td><td>支持眼科等“一个受试者、多个实验单元”的设计</td></tr>
+        <tr><td>时间变量</td><td>禁止 DCDY；所有 --DY 仍由 DM.RFSTDTC 派生</td><td>DC 是 DM 的来源，若 DC 又依赖 DM 会形成循环</td></tr>
+        <tr><td>参考日期</td><td>DC.RFSTDTC / RFENDTC 可选，但出现必须成对</td><td>允许再筛选时没有完整参考窗</td></tr>
+        <tr><td>Core 调整</td><td>DC.SEX 等从 Required 降为 Expected</td><td>再筛选时可能不再采集性别等基线信息</td></tr>
+        <tr><td>多治疗</td><td>无主治疗时 DM 的 ARM/ARMCD/ACTARM/ACTARMCD 置空，ARMNRS = “MULTIPLE PARTICIPATIONS WITH TREATMENT ASSIGNMENT”</td><td>避免强行指定一个“主治疗”</td></tr>
+        <tr><td>SV / SE</td><td>SV 新增 SVSEQ；不能假设 USUBJID + VISITNUM 唯一；SE 仅允许参与之间的 gap</td><td>同一访视名在不同参与中可能重复</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>5.3 四类典型场景</h3>
+  <ol>
+    <li><strong>多次筛选、从未入组</strong>：DM 与 DS 中记为 screen failure；DC 保留每次筛选记录。</li>
+    <li><strong>多次筛选、最终入组</strong>：DM 放最终入组那条；DC 放全部筛选 + 入组。</li>
+    <li><strong>多次入组、多次随机/给药</strong>：DM 选哪次作“主参与”由申办方按方案与分析决定；DC 记全部。</li>
+    <li><strong>多焦点分别入组</strong>：如眼科左右眼分别随机到不同治疗组，用 FOCID 区分<a class="cite" href="#ref-B2">B2</a>。</li>
+  </ol>
+
+  <h3>5.4 一个具体例子</h3>
+  <p>受试者 ABC12301004 筛了三次：前两次失败（ARMNRS = SCREEN FAILURE，参考日期为空），第三次成功入组。三次的 SUBJID 分别是 1004、1004B、1004C，USUBJID 始终不变；DCSEQ 为 1/2/3。DM 只保留第三次，SUBJID 填 1004C<a class="cite" href="#ref-B2">B2</a>。</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>USUBJID</th><th>SUBJID</th><th>DCSEQ</th><th>RFSTDTC</th><th>ARM</th><th>ARMNRS</th></tr></thead>
+      <tbody>
+        <tr><td>ABC12301004</td><td>1004</td><td>1</td><td>—</td><td>—</td><td>SCREEN FAILURE</td></tr>
+        <tr><td>ABC12301004</td><td>1004B</td><td>2</td><td>—</td><td>—</td><td>SCREEN FAILURE</td></tr>
+        <tr><td>ABC12301004</td><td>1004C</td><td>3</td><td>2006-01-16</td><td>Drug A</td><td>—</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="small">DM 对应记录：SUBJID = 1004C，RFSTDTC = 2006-01-16，ARM = Drug A。示例取自 PharmaSUG 2026 DS13<a class="cite" href="#ref-B2">B2</a>。</p>
+
+  <h3>5.5 与 FDA sdTCG 的差异：最容易踩的坑</h3>
+  <div class="cmp">
+    <div class="old">
+      <h4><span class="chip old">FDA TCG 旧做法</span></h4>
+      <ul>
+        <li>DM 放“主参与”</li>
+        <li>DC 只放“非主参与”</li>
+        <li>拼起来才是完整参与集合</li>
+        <li>“primary” 在 TCG 里没有严格定义</li>
+      </ul>
+    </div>
+    <div class="new">
+      <h4><span class="chip new">SDTMIG v4.0</span></h4>
+      <ul>
+        <li>DM 放一条 summary 记录</li>
+        <li>DC 放<strong>全部</strong>参与</li>
+        <li>DC 必须覆盖 DM 中所有受试者</li>
+        <li>不再强依赖“primary”概念；DM 值可由 DC 汇总或按方案决定</li>
+      </ul>
+    </div>
+  </div>
+  <p>这意味着：<strong>照着 sdTCG 做的旧项目，迁到 4.0 时必须改结构</strong>，不是加个域就行。官方也专门准备了一篇 Knowledge Base Article 解释“为什么 DC 与 FDA TCG 不同”<a class="cite" href="#ref-A10">A10</a>。</p>
+
+  <h3>5.6 SUBJID 的连锁反应</h3>
+  <ul>
+    <li>SDTM v3.0 把 SUBJID 加入 “Identifiers for all Classes”；SDTMIG v4.0 在 DM 和 DC 中设为 Required，并在所有受试者级域中设为 Permissible<a class="cite" href="#ref-A7">A7</a>。</li>
+    <li>--SEQ 的唯一性仍然相对 USUBJID，不因 SUBJID 改变。</li>
+    <li>SUBJID 不用于 RELREC、RELSUB、RELSPEC。</li>
+    <li>SV 新增 SVSEQ；SE 仅允许参与之间的 gap。</li>
+  </ul>
+</section>
+
+<section class="section" id="domains">
+  <div class="sec-head"><span class="sec-num">06</span><h2>新域：三个核心，六个扩展</h2></div>
+  <p class="sec-sub">最容易误读的一节：2026 Interchange 把核心域和扩展域列在同一张表里，但它们的定稿状态不同。</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>域</th><th>名称</th><th>观察类别</th><th>状态</th><th>用途</th></tr></thead>
+      <tbody>
+        <tr><td><strong>DC</strong></td><td>Demographics for Multiple Participations</td><td>Special Purpose</td><td><span class="tag core">核心</span></td><td>多次筛选/入组/多焦点参与的受试者人口学</td></tr>
+        <tr><td><strong>EA</strong></td><td>Event Adjudication</td><td>Findings About</td><td><span class="tag core">核心</span></td><td>事件裁决过程（委员会、裁决者、采纳记录）</td></tr>
+        <tr><td><strong>GI</strong></td><td>Gastrointestinal System Findings</td><td>Findings</td><td><span class="tag core">核心</span></td><td>消化系统形态与生理发现</td></tr>
+        <tr><td><strong>CC</strong></td><td>Clinical Classifications</td><td>Findings</td><td><span class="tag ext">扩展</span></td><td>临床分类量表（Child-Pugh、APACHE 等）</td></tr>
+        <tr><td><strong>LC</strong></td><td>Laboratory Test Results in Conventional Units</td><td>Findings</td><td><span class="tag ext">扩展</span></td><td>常规单位实验室结果，FDA 要求随 LB 单独提交</td></tr>
+        <tr><td><strong>AU</strong></td><td>Auricular System Findings</td><td>Findings</td><td><span class="tag ext">扩展</span></td><td>耳与听觉系统（耳镜、听力计等）</td></tr>
+        <tr><td><strong>ED</strong></td><td>Endocrine System Findings</td><td>Findings</td><td><span class="tag ext">扩展</span></td><td>内分泌系统与腺体</td></tr>
+        <tr><td><strong>HM</strong></td><td>Hematopoietic System Findings</td><td>Findings</td><td><span class="tag ext">扩展</span></td><td>造血与淋巴系统（骨髓、淋巴评估）</td></tr>
+        <tr><td><strong>IG</strong></td><td>Integumentary System Findings</td><td>Findings</td><td><span class="tag ext">扩展</span></td><td>皮肤、毛发、指甲</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="small">状态依据 2026 Interchange 4A.2 的 Expanded Scope 星号标注<a class="cite" href="#ref-A8">A8</a>；核心/扩展的分界在 2026-02 webinar 中也有说明<a class="cite" href="#ref-A7">A7</a>。</p>
+
+  <h3>6.1 EA：只记录“裁决过程”，不改原始数据</h3>
+  <p>EA 使用 Findings About 结构，EAOBJ 放被裁决的事件（可以是 AE 中的术语、裁决者定义的事件，或方案中的概括性术语）。核心变量包括 <span class="mono">EAEVAL</span>（评估者类型）、<span class="mono">EAEVALID</span>（评估者 ID）、<span class="mono">EAACPTFL</span>（委员会采纳记录标志）。EATEST / EATESTCD 有配套 CT<a class="cite" href="#ref-A7">A7</a>。</p>
+  <p>关键原则：<strong>EA 只放裁决过程本身</strong>。支持裁决的 AE、LB 等数据仍留在原域，且<strong>不因裁决结果回改</strong>；跨域关联用 RELREC。这一点与很多 sponsor 过去的做法不同——过去常把裁决结果直接覆盖到 AE 上，4.0 明确不允许<a class="cite" href="#ref-B2">B2</a>。</p>
+
+  <h3>6.2 GI：形态 + 生理，但诊断操作不在这里</h3>
+  <p>GI 覆盖食管、胃、小肠与大肠、肛门、肝、胆道、胰腺的生理与形态发现；它来自克罗恩病 TAUG，现进入主 IG。诊断操作本身（内镜、活检等）仍归 PR 与 FAPR，GI 只放操作得到的发现<a class="cite" href="#ref-B2">B2</a>。CDISC CT 提供 GI 的 test / response / unit codelist 与 codetable。</p>
+
+  <h3>6.3 扩展范围：为什么会有“六个额外的域”</h3>
+  <p>CDISC 计划在 v4.0 之后暂停新标准开发，转向 Biomedical Concepts（BC）。因为“以后不做了”，SDS 团队把原本可以留到下一版的内容提前塞进 v4.0，形成 expanded scope：SDTMIG-AP 的 SUPP→NSV 更新、LC、RS 拆分为 RS + CC、以及更多形态/生理域<a class="cite" href="#ref-B2">B2</a>。这些内容单独走公开评审，定稿后并入 v4.0。</p>
+  <div class="warn">
+    <span class="t">读表时要看清星号</span>
+    4A.2 的“New Domains”表把 9 个域并列，只有 DC / EA / GI 没有星号；CC、LC、AU、ED、HM、IG 都标了 <em>Expanded Scope</em><a class="cite" href="#ref-A8">A8</a>。把 9 个都当成“已定稿”会高估范围。
+  </div>
+
+  <h3>6.4 模型层还有一个 RELDEV</h3>
+  <p>SDTM v3.0 新增 Related Devices（RELDEV）数据集，属于 Study Reference 类，用于支持即将发布的 SDTMIG-Medical Devices v2.0<a class="cite" href="#ref-B2">B2</a>。它不在 SDTMIG v4.0 的人体试验核心范围内，但说明这次是“模型 + IG”联动升级。</p>
+</section>
+
+<section class="section" id="vars">
+  <div class="sec-head"><span class="sec-num">07</span><h2>变量增删：精确名称与适用范围</h2></div>
+  <p class="sec-sub">这一节按官方 2026-02 评审材料校准。二手文章在这一块错得最多。</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>变量</th><th>标签</th><th>类别 / 限制</th><th>说明</th><th>状态</th></tr></thead>
+      <tbody>
+        <tr><td><span class="mono">--TRTCD</span></td><td>Standardized Intervention Code</td><td>Interventions；评审材料标 <strong>CM only</strong></td><td>与 --DECOD 对应的标准化干预编码</td><td><span class="tag new">新增</span></td></tr>
+        <tr><td><span class="mono">--CLASI</span></td><td>Classification of Protocol Deviation</td><td>Events；<strong>DV only</strong></td><td>按对数据完整性/受试者权益的影响分级；无 CDISC CT</td><td><span class="tag new">新增</span></td></tr>
+        <tr><td><span class="mono">--RSCNT</span></td><td>Result Count</td><td>Findings；<strong>EG only</strong></td><td>一个结果出现的次数</td><td><span class="tag new">新增</span></td></tr>
+        <tr><td><span class="mono">--CBRFL</span></td><td>Conditionally Branched Item Flag</td><td>QS / FT / RS（RS 仅临床分类用例）</td><td>量表条目因条件被跳过；Y 或空</td><td><span class="tag new">新增</span></td></tr>
+        <tr><td><span class="mono">AGERLO</span></td><td>Age Range Lower Limit</td><td>DM / DC only</td><td>精确年龄未知时的下限；替代 AGETXT</td><td><span class="tag new">新增</span></td></tr>
+        <tr><td><span class="mono">AGERHI</span></td><td>Age Range Upper Limit</td><td>DM / DC only</td><td>精确年龄未知时的上限；替代 AGETXT</td><td><span class="tag new">新增</span></td></tr>
+        <tr><td><span class="mono">CRACE</span></td><td>Collected Race</td><td>DM / DC only</td><td>采集时的原始种族值；有 extensible CT</td><td><span class="tag new">新增</span></td></tr>
+        <tr><td><span class="mono">CETHNIC</span></td><td>Collected Ethnicity</td><td>DM / DC only</td><td>采集时的原始族裔值；有 extensible CT</td><td><span class="tag new">新增</span></td></tr>
+        <tr><td><span class="mono">IDVARVLN</span></td><td>Identifying Variable Numeric Value</td><td>NS-- 专用</td><td>替代 IDVARVAL，数值型</td><td><span class="tag new">新增</span></td></tr>
+        <tr><td><span class="mono">SUBJID</span></td><td>Subject Identifier for the Participation</td><td>DM / DC Required；其他受试者级域 Permissible</td><td>一次参与的唯一标识；用于多次参与</td><td><span class="tag new">范围扩大</span></td></tr>
+        <tr><td><span class="mono">--BLFL</span></td><td>Baseline Flag</td><td>全部域</td><td>从模型与规范中删除；由 --LOBXFL 承接</td><td><span class="tag risk">移除</span></td></tr>
+        <tr><td><span class="mono">--MODIFY</span></td><td>Modified Variable</td><td>Findings</td><td>不再期望 Findings 结果被编码</td><td><span class="tag risk">移除</span></td></tr>
+        <tr><td><span class="mono">--BODSYS</span></td><td>Body System</td><td>Findings</td><td>同上</td><td><span class="tag risk">移除</span></td></tr>
+        <tr><td><span class="mono">--PORTOT</span></td><td>Portion or Totality</td><td>Events / Interventions</td><td>与 SDTM v3.0 的限制保持一致</td><td><span class="tag risk">移除</span></td></tr>
+        <tr><td><span class="mono">TIRL</span></td><td>Trial Inclusion/Exclusion Rule</td><td>TI</td><td>从 Trial Inclusion/Exclusion 域移除</td><td><span class="tag risk">移除</span></td></tr>
+        <tr><td><span class="mono">AGETXT</span></td><td>Age Text</td><td>DM / DC</td><td>被 AGERLO / AGERHI 替代</td><td><span class="tag risk">移除</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="small">主要依据：CDISC 2026-02 公开评审 webinar 第 35–37 页<a class="cite" href="#ref-A7">A7</a>；PharmaSUG 2026 DS13 的变量表<a class="cite" href="#ref-B2">B2</a>。--TRTCD 的“CM only”以 webinar 为准，正式版规范表可能调整。</p>
+
+  <h3>7.1 四个最容易写错的变量名</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>常见错误写法</th><th>官方写法</th><th>错在哪</th><th>来源</th></tr></thead>
+      <tbody>
+        <tr><td><span class="mono">--CLASSI</span></td><td><span class="mono">--CLASI</span></td><td>多了一个 S；实例名是 DVCLASI，不是 DVCLASSI</td><td>A7 / B2</td></tr>
+        <tr><td><span class="mono">AGELO / AGEHI</span></td><td><span class="mono">AGERLO / AGERHI</span></td><td>漏了 R（Range）</td><td>A7 / B2</td></tr>
+        <tr><td><span class="mono">--RESCNT</span></td><td><span class="mono">--RSCNT</span></td><td>把 Result 的前三个字母写全了</td><td>A7 / B2</td></tr>
+        <tr><td><span class="mono">--TRTCD 用于所有 Interventions</span></td><td>评审材料标 <strong>CM only</strong></td><td>适用范围被放大</td><td>A7</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>7.2 为什么二手文章会错</h3>
+  <p>两个原因叠加：一是草案期变量名确实调整过，早期 roadmap 与最终评审稿不完全一致；二是转写时容易把 “Result Count” 缩写成 RESCNT、把 “Age Range” 缩成 AGELO。官方 2026-02 webinar 的变量表是目前最可靠的口径，但它仍不是最终 PDF——<strong>写进 spec 前，必须以正式版规范表和 Appendix E 复核</strong>。</p>
+
+  <div class="note">
+    <span class="t">一条实用规则</span>
+    在正式版发布前，任何变量名都只用于“预研/沟通”，不要进生产 spec、不要进宏库、不要进 define.xml 模板。等正式 PDF 出来，用 Appendix E 做一次全量核对。
+  </div>
+</section>
+
+<section class="section" id="metadata">
+  <div class="sec-head"><span class="sec-num">08</span><h2>元数据重构：看起来行政，实际最深</h2></div>
+  <p class="sec-sub">它改变了“怎么读 SDTMIG”，也改变了 conformance 规则的依据位置。</p>
+
+  <h3>8.1 规范表列的变化</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>3.4 的列</th><th>4.0 的处理</th><th>影响</th></tr></thead>
+      <tbody>
+        <tr><td>Variable Name / Label / Type / Core</td><td>保留</td><td>无</td></tr>
+        <tr><td>Controlled Terms, Codelist or Format</td><td>拆成 Codelist、Allowed Controlled Terms、Format 三列</td><td>CT 限制与格式不再混在一列</td></tr>
+        <tr><td>Role</td><td>角色简化，Qualifier 子类取消</td><td>只剩 Qualifier，不再分 Grouping/Result/Synonym/Variable/Record</td></tr>
+        <tr><td>—</td><td>新增 Variable Group</td><td>按用途分组（如 Dose Amount），定义在 SDTM v3.0 Section 2.5</td></tr>
+        <tr><td>—</td><td>新增 Root Variable C-code</td><td>每个 root variable 挂 NCI C-code，如 STUDYID = C83082</td></tr>
+        <tr><td>—</td><td>新增 Root Variable Definition</td><td>root 级定义，所有实例共享（LBDTC/AEDTC 都是 --DTC）</td></tr>
+        <tr><td>CDISC Notes</td><td>删除</td><td>内容分流到定义、Allowed CT、Examples、Notes、Sections 1–4</td></tr>
+        <tr><td>Variables Qualified</td><td>删除</td><td>改用 Variable Relationships 表描述变量间关系</td></tr>
+        <tr><td>—</td><td>新增 Notes / Examples</td><td>Notes 指向通用或域特定假设；Examples 独立成列</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>8.2 CDISC Notes 的内容去了哪里</h3>
+  <ol>
+    <li><strong>定义性文字</strong> → 新的 Variable Definition 列。</li>
+    <li><strong>允许值/CT 限制</strong> → 新的 Allowed Controlled Terms 列（如 --DRVFL 只允许 “Y”，--STAT 允许 “NOT DONE”）。</li>
+    <li><strong>示例</strong> → 新的 Examples 列。</li>
+    <li><strong>假设性文字</strong> → Section 1–4 的通用假设，或域特定 assumptions；Notes 列用超链接指回去。</li>
+    <li><strong>冗余内容</strong> → 直接删除。</li>
+  </ol>
+  <p>结果：域规范表变“薄”了，通用假设变“厚”了。很多 conformance rules 的依据就在 Sections 1–4，所以官方反复强调<strong>必须重读这四节</strong><a class="cite" href="#ref-B2">B2</a>。</p>
+
+  <h3>8.3 SDTM v3.0 的模型层变化</h3>
+  <ul>
+    <li><strong>Qualifier 子类取消</strong>：Grouping、Result、Synonym、Variable、Record 五类合并为一个 “Qualifier”。这些子类本来就是信息性的，不进递交元数据<a class="cite" href="#ref-B1">B1</a>。</li>
+    <li><strong>Variable Groups</strong>：把功能相近的变量归组，并给出组定义；信息性，不影响递交。</li>
+    <li><strong>Variable Relationships</strong>：用“主语 + 链接短语 + 宾语”描述变量关系，如 “--TEST decodes the value in --TESTCD”、“--ORRESU is the unit for the value in --ORRES”。同样信息性，但为机器可读打基础。</li>
+    <li><strong>全量 Root Variable 定义 + C-code</strong>：SDTM v2.0 只覆盖部分变量，v3.0 补齐并挂 NCI C-code，与 NCI Thesaurus 协调。</li>
+  </ul>
+
+  <h3>8.4 Sections 1–4 的新结构</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>章</th><th>内容</th><th>关键子节</th></tr></thead>
+      <tbody>
+        <tr><td>1 Introduction</td><td>目的、文档组织、与其他标准的关系、与旧版的关系、已知问题</td><td>1.3 Relationship to Other CDISC Standards；1.4 Relationship to Prior Versions；1.5 Known Issues</td></tr>
+        <tr><td>2 Fundamentals</td><td>表内观察、数据集与域、root variable、变量关系、受试者级数据、试验级数据集、数据归属判断</td><td>2.3 Root Variables；2.4 Variable Relationships；2.5 Subject-level Data</td></tr>
+        <tr><td>3 Conformance</td><td>合规范围、应提交的数据、非临床变量、规则目录</td><td>3.4 Conformance Rules Catalog</td></tr>
+        <tr><td>4 Assumptions</td><td>数据集与元数据准备、变量元数据、变量填充、标识符、时间、跨类 qualifier、Events/Interventions、Findings、编码与 CT</td><td>4.2 Variable Metadata；4.4 Identifiers；4.5 Actual and Relative Time；4.9 Coding and CT</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>8.5 对工具链的实际影响</h3>
+  <ul>
+    <li><strong>spec 模板</strong>：要加 Variable Group、Root C-code、Root Definition、Notes、Examples 五类字段；原来的 CDISC Notes 单列不再对应。</li>
+    <li><strong>define.xml</strong>：NSV 从 value-level 转 variable-level；变量级 label/type/length/codelist/origin 必须完整。</li>
+    <li><strong>验证规则</strong>：Open Rules 目前只覆盖 SDTMIG 3.2 / 3.3 / 3.4 与 FDA Business Rules；v4.0 规则包尚未发布<a class="cite" href="#ref-A14">A14</a>。不要假设 P21 或 CORE 立刻能验 4.0。</li>
+    <li><strong>培训</strong>：老程序员熟悉“翻到域表看 Notes”，新结构要求先读 Sections 1–4，再回域表。这是使用习惯的改变。</li>
+  </ul>
+</section>
+
+<section class="section" id="baseline">
+  <div class="sec-head"><span class="sec-num">09</span><h2>3.4 基线：它到底改了什么</h2></div>
+  <p class="sec-sub">理解 4.0 的相对位置，需要知道 3.4 是“增量”而不是“重构”。</p>
+
+  <p>SDTMIG v3.4 于 <strong>2021-11-29</strong> 发布，配套 SDTM v2.0。它的主要变化是“加域、加变量、澄清规则”：</p>
+  <ul>
+    <li>新增 <strong>BE</strong>（Biospecimen Events）、<strong>BS</strong>（Biospecimen Findings）、<strong>RELSPEC</strong>（Related Specimens），来自 PGx 临时 IG。</li>
+    <li>新增 <strong>CP</strong>（Cell Phenotype Findings）、<strong>GF</strong>（Genomics Findings），替代旧的 PF。</li>
+    <li>弃用 <strong>MO</strong>（Morphology Findings），改为按身体系统组织形态/生理发现。</li>
+    <li><strong>SV</strong> 允许提交“未发生”的访视；<strong>IS</strong> 扩展了免疫原性评估范围。</li>
+  </ul>
+  <p>监管节奏：FDA 于 2023-12-13 开始支持 v3.4 / SDTM v2.0，同时终止 v3.2；<strong>2025-03-15</strong> 起对 NDA、ANDA、部分 BLA 与 IND 强制<a class="cite" href="#ref-A13">A13</a>。日本 PMDA 从 2025-04-01 起支持 v3.4。</p>
+
+  <div class="cmp">
+    <div class="old">
+      <h4><span class="chip old">3.4 的性质</span></h4>
+      <ul>
+        <li>增量修订：在既有结构上加域、加变量</li>
+        <li>SUPPQUAL 仍是唯一非标准变量方案</li>
+        <li>DM 仍是一人一条，多次参与靠自定义</li>
+        <li>文档结构基本延续 3.3</li>
+        <li>迁移成本：项目级、可控</li>
+      </ul>
+    </div>
+    <div class="new">
+      <h4><span class="chip new">4.0 的性质</span></h4>
+      <ul>
+        <li>结构性重写：换数据组织方式与元数据模型</li>
+        <li>SUPPQUAL 退场，NS-- 成为唯一方案</li>
+        <li>DC 标准化多次参与，SUBJID 全域化</li>
+        <li>Sections 1–4 与规范表同时重写</li>
+        <li>迁移成本：组织级、跨项目</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="why">
+  <div class="sec-head"><span class="sec-num">10</span><h2>为什么这样变：三时钟与五道闸门</h2></div>
+  <p class="sec-sub">前九节回答“改了什么”。这一节回答“为什么会变成这样”——答案不在版本差异里，在 CDISC 同时运行的几套节奏里。</p>
+
+  <h3>四类驱动力，只有一类是真新增</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>类型</th><th>代表改动</th><th>判断依据</th></tr></thead>
+      <tbody>
+        <tr><td><strong>技术债到期</strong></td><td>SUPP→NSV、<span class="mono">IDVARVLN</span>、<span class="mono">--BLFL</span> 移除、元数据表重构</td><td><span class="mono">--BLFL</span> 在 3.3（2018）标 deprecated，到 4.0 才删——中间隔了约 9 年。这是清理，不是创新</td></tr>
+        <tr><td><strong>现实打穿假设</strong></td><td>DC、SUBJID 提升、CRACE/CETHNIC</td><td>“一个 USUBJID = 一次参与”的隐含假设，被平台试验、母婴、移植研究打穿</td></tr>
+        <tr><td><strong>监管直接下指令</strong></td><td><span class="mono">--CLASI</span>、LC、EA</td><td>官方自认 DVCAT/DVSCAT “not appropriate for this purpose”，只能加专用变量</td></tr>
+        <tr><td><strong>为机器可读改地基</strong></td><td>Role 简化、Variable Group、Sections 1–4 重写、Conformance Rules Catalog</td><td>规则先要能枚举，才谈得上引擎执行</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>第一、二、四类都是补债与改地基，只有第三类是真“功能新增”。所以 4.0 读起来不像升级，更像搬迁——那种“结构性迁移”的体感，正来自这里。SUPP 的水平转置、<span class="mono">IDVARVAL</span> 是字符型、define 里写不了 NSV 的变量级元数据，这些坑大家绕了二十年，4.0 是一次性还债。</p>
+
+  <h3>先看节奏：三条时钟互不等待</h3>
+<div class="fig">
+<svg viewBox="0 0 680 396" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
+<title>SDTMIG 生态的三种更新时钟</title>
+<desc>受控术语每季度更新，治疗领域指南一本要数年到十余年，SDTMIG 五年一版且 4.0 之后停版。</desc>
+<text x="62" y="28" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="14.5" font-weight="600" fill="#0f2b46">同一套标准，三种时钟</text>
+<text x="62" y="47" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="11.5" fill="#7b8b98">频率差了两个数量级。需求落在哪条线上，决定它要等多久。</text>
+<text x="62" y="80" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="12.5" font-weight="600" fill="#0f6e56">CT 受控术语</text>
+<text x="150" y="80" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="11.5" fill="#7b8b98">每季度一次</text>
+<line x1="182.0" y1="96" x2="542.0" y2="96" stroke="#d8ece3" stroke-width="1"/>
+<circle cx="182.0" cy="96" r="2.1" fill="#1d9e75"/>
+<circle cx="189.5" cy="96" r="2.1" fill="#1d9e75"/>
+<circle cx="197.0" cy="96" r="2.1" fill="#1d9e75"/>
+<circle cx="204.5" cy="96" r="2.1" fill="#1d9e75"/>
+<circle cx="212.0" cy="96" r="2.1" fill="#1d9e75"/>
+<circle cx="219.5" cy="96" r="2.1" fill="#1d9e75"/>
+<circle cx="227.0" cy="96" r="2.1" fill="#1d9e75"/>
+<circle cx="234.5" cy="96" r="2.1" fill="#1d9e75"/>
+<circle cx="242.0" cy="96" r="2.1" fill="#1d9e75"/>
+<circle cx="249.5" cy="96" r="2.1" fill="#1d9e75"/>
+<circle cx="257.0" cy="96" r="2.1" fill="#1d9e75"/>
+<circle cx="264.5" cy="96" r="2.1" fill="#1d9e75"/>
+<circle cx="272.0" cy="96" r="2.1" fill="#1d9e75"/>
+<circle cx="279.5" cy="96" r="2.1" fill="#1d9e75"/>
+<circle cx="287.0" cy="96" r="2.1" fill="#1d9e75"/>
+<circle cx="294.5" cy="96" r="2.1" fill="#1d9e75"/>
+<circle cx="302.0" cy="96" r="2.1" fill="#1d9e75"/>
+<circle cx="309.5" cy="96" r="2.1" fill="#1d9e75"/>
+<circle cx="317.0" cy="96" r="2.1" fill="#1d9e75"/>
+<circle cx="324.5" cy="96" r="2.1" fill="#1d9e75"/>
+<circle cx="332.0" cy="96" r="2.1" fill="#1d9e75"/>
+<circle cx="339.5" cy="96" r="2.1" fill="#1d9e75"/>
+<circle cx="347.0" cy="96" r="2.1" fill="#1d9e75"/>
+<circle cx="354.5" cy="96" r="2.1" fill="#1d9e75"/>
+<circle cx="362.0" cy="96" r="2.1" fill="#1d9e75"/>
+<circle cx="369.5" cy="96" r="2.1" fill="#1d9e75"/>
+<circle cx="377.0" cy="96" r="2.1" fill="#1d9e75"/>
+<circle cx="384.5" cy="96" r="2.1" fill="#1d9e75"/>
+<circle cx="392.0" cy="96" r="2.1" fill="#1d9e75"/>
+<circle cx="399.5" cy="96" r="2.1" fill="#1d9e75"/>
+<circle cx="407.0" cy="96" r="2.1" fill="#1d9e75"/>
+<circle cx="414.5" cy="96" r="2.1" fill="#1d9e75"/>
+<circle cx="422.0" cy="96" r="2.1" fill="#1d9e75"/>
+<circle cx="429.5" cy="96" r="2.1" fill="#1d9e75"/>
+<circle cx="437.0" cy="96" r="2.1" fill="#1d9e75"/>
+<circle cx="444.5" cy="96" r="2.1" fill="#1d9e75"/>
+<circle cx="452.0" cy="96" r="2.1" fill="#1d9e75"/>
+<circle cx="459.5" cy="96" r="2.1" fill="#1d9e75"/>
+<circle cx="467.0" cy="96" r="2.1" fill="#1d9e75"/>
+<circle cx="474.5" cy="96" r="2.1" fill="#1d9e75"/>
+<circle cx="482.0" cy="96" r="2.1" fill="#1d9e75"/>
+<circle cx="489.5" cy="96" r="2.1" fill="#1d9e75"/>
+<circle cx="497.0" cy="96" r="2.1" fill="#1d9e75"/>
+<circle cx="504.5" cy="96" r="2.1" fill="#1d9e75"/>
+<circle cx="512.0" cy="96" r="2.1" fill="#1d9e75"/>
+<circle cx="519.5" cy="96" r="2.1" fill="#1d9e75"/>
+<circle cx="527.0" cy="96" r="2.1" fill="#1d9e75"/>
+<circle cx="534.5" cy="96" r="2.1" fill="#1d9e75"/>
+<text x="550.0" y="100" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="10.5" fill="#7b8b98">12 年 48 次</text>
+<text x="62" y="132" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="12.5" font-weight="600" fill="#8a5a0b">TAUG 治疗领域指南</text>
+<text x="196" y="132" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="11.5" fill="#7b8b98">一本 2–7 年，且不等长</text>
+<rect x="98.0" y="142" width="48.0" height="26" rx="4" fill="#fbf1dc" stroke="#ba7517" stroke-width="0.7"/>
+<text x="122.0" y="184" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="10" fill="#a9803f" text-anchor="middle">2013</text>
+<rect x="194.0" y="142" width="36.0" height="26" rx="4" fill="#fbf1dc" stroke="#ba7517" stroke-width="0.7"/>
+<text x="212.0" y="184" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="10" fill="#a9803f" text-anchor="middle">2016</text>
+<rect x="272.0" y="142" width="72.0" height="26" rx="4" fill="#fbf1dc" stroke="#ba7517" stroke-width="0.7"/>
+<text x="308.0" y="184" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="10" fill="#a9803f" text-anchor="middle">2019</text>
+<rect x="380.0" y="142" width="54.0" height="26" rx="4" fill="#fbf1dc" stroke="#ba7517" stroke-width="0.7"/>
+<text x="407.0" y="184" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="10" fill="#a9803f" text-anchor="middle">2022</text>
+<text x="444.0" y="160" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="10.5" fill="#a9803f">领域越细越难成书</text>
+<text x="62" y="214" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="12.5" font-weight="600" fill="#0f2b46">SDTMIG</text>
+<text x="122" y="214" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="11.5" fill="#7b8b98">五年一版 · 4.0 是最后一班车</text>
+<text x="188.0" y="232" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="10" fill="#9aa7b2" text-anchor="middle">5 年</text>
+<text x="308.0" y="232" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="10" fill="#9aa7b2" text-anchor="middle">3 年</text>
+<text x="437.0" y="232" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="10" fill="#9aa7b2" text-anchor="middle">6 年</text>
+<rect x="113.0" y="242" width="20" height="22" rx="3" fill="#e4e9ee" stroke="#8b9aa6" stroke-width="0.9"/>
+<text x="123.0" y="286" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="10.5" fill="#4f6272" text-anchor="middle">3.2</text>
+<rect x="263.0" y="242" width="20" height="22" rx="3" fill="#e4e9ee" stroke="#8b9aa6" stroke-width="0.9"/>
+<text x="273.0" y="286" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="10.5" fill="#4f6272" text-anchor="middle">3.3</text>
+<rect x="353.0" y="242" width="20" height="22" rx="3" fill="#dfe7ee" stroke="#0f2b46" stroke-width="0.9"/>
+<text x="363.0" y="286" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="10.5" fill="#4f6272" text-anchor="middle">3.4</text>
+<rect x="521.0" y="242" width="20" height="22" rx="3" fill="#0f2b46" stroke="#0f2b46" stroke-width="0.9"/>
+<text x="531.0" y="286" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="10.5" fill="#4f6272" text-anchor="middle">4.0</text>
+<line x1="541.0" y1="253" x2="612" y2="253" stroke="#c7d0d8" stroke-width="1.3" stroke-dasharray="3 3"/>
+<text x="612" y="238" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="10.5" fill="#7b8b98" text-anchor="end">停版 → BC 持续流</text>
+<line x1="62" y1="306" x2="618" y2="306" stroke="#dfe5ea" stroke-width="1"/>
+<line x1="62.0" y1="306" x2="62.0" y2="311" stroke="#dfe5ea" stroke-width="1"/>
+<text x="62.0" y="324" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="10.5" fill="#9aa7b2" text-anchor="middle">2012</text>
+<line x1="182.0" y1="306" x2="182.0" y2="311" stroke="#dfe5ea" stroke-width="1"/>
+<text x="182.0" y="324" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="10.5" fill="#9aa7b2" text-anchor="middle">2016</text>
+<line x1="302.0" y1="306" x2="302.0" y2="311" stroke="#dfe5ea" stroke-width="1"/>
+<text x="302.0" y="324" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="10.5" fill="#9aa7b2" text-anchor="middle">2020</text>
+<line x1="422.0" y1="306" x2="422.0" y2="311" stroke="#dfe5ea" stroke-width="1"/>
+<text x="422.0" y="324" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="10.5" fill="#9aa7b2" text-anchor="middle">2024</text>
+<line x1="542.0" y1="306" x2="542.0" y2="311" stroke="#dfe5ea" stroke-width="1"/>
+<text x="542.0" y="324" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="10.5" fill="#9aa7b2" text-anchor="middle">2028</text>
+<text x="62" y="356" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="11.5" fill="#4f6272">GI 域 2021 年就已经是克罗恩 TAUG 的正式内容，但它只赶得上 2027 年那一班。</text>
+<text x="62" y="376" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="11.5" fill="#4f6272">三条线的排期互不等待 —— 这就是“明明是小改动却要等很久”的来源。</text>
+</svg>
+</div>
+  <p class="figcap">需求落在哪条时钟上，决定它要等多久。CT 每季度动一次，TAUG 一本要几年，SDTMIG 五年一版且 4.0 之后停版。</p>
+
+  <p>这解释了两种常见的困惑。一是“为什么明明是小改动却要等这么久”——它撞上的不是 IG 的时钟，是 TAUG 或治理的时钟。二是“为什么 4.0 一次性塞进这么多”——它清的是三条时钟上同时到期的账。</p>
+
+  <h3>为什么 4.0 之后不再出版本</h3>
+  <div class="note">
+    <span class="t">官方原话用的是 pause，不是 retire</span>
+    PharmaSUG 2026 DS13 原文：<em>“CDISC plans to <strong>pause</strong> new standards development in favor of Biomedical Concepts (BCs) after this major release of SDTMIG v4.0 (as well as for CDASH, SEND, and ADaM).”</em><a class="cite" href="#ref-B2">B2</a> 暂停 ≠ 终止。官方只说 pause，“永久终止”是<span class="infer">推断</span>。
+  </div>
+  <p>必须停的理由有三层。表层是<strong>版本号本身就是成本</strong>：每发一个大版本，监管要重新评估、企业要重做映射与验证、供应商要改工具、CRO 要重训。3.4 到 2025-03 才强制，4.0 要 2027；如果 2032 再来个 5.0，没有任何机构能真正“实现完”一版。这是制度性疲劳，不是技术问题。</p>
+  <p>深层是<strong>PDF 这个载体到极限了</strong>。域、变量、codelist 之间的关系本质是图结构，用散文写进规范表，机器读不懂。而 360i 的目标是“方案 SoA → BC → 自动生成 spec 与数据集”，这条链要求元数据是可解析的图。</p>
+  <p>产能层是<strong>TAUG 模式不可持续</strong>。全球首个针刺 TAUG 是个好样本：立项到发布用了 7 年。全世界几十个治疗领域，靠一本一本写永远追不上。</p>
+
+  <h3>五道闸门：GI 为什么等到 4.0</h3>
+  <p>GI 的出身很明确——官方原文说它是 “an additional <strong>Morphology/Physiology</strong> domain that first appeared in the Crohn’s Disease TAUG”。从 TAUG 到 IG，中间隔着五道闸门：</p>
+  <ol class="steps">
+    <li><b>抽象层级不同</b><span>TAUG 是“往下落”——告诉你在现有模型里怎么塞，允许保留疾病特异性；IG 是“往上抽”——必须证明跨疾病可复用。GI 在克罗恩 TAUG 里是“克罗恩病的肠道发现”，进 IG 就得变成“Gastrointestinal System Findings”，归入 Morphology/Physiology 家族。</span></li>
+    <li><b>边界要重新划</b><span>哪些 Qualifier 用、哪些不用（官方明确 <span class="mono">--MODIFY</span>/<span class="mono">--BODSYS</span> 一般不用）、诊断过程归 PR/FAPR 而不是 GI。真正耗时的是这一步抽象，不是写作。</span></li>
+    <li><b>治理断层</b><span>TAUG 由 TA 团队维护，IG 由 SDS 团队维护。一个内容跨团队转移，要重新过评审、重新找论证。</span></li>
+    <li><b>监管不急</b><span>没有监管驱动时，新域的优先级排在“修既有域的歧义”之后。</span></li>
+    <li><b>窗口稀缺</b><span>IG 一年只有一次窗口，且一次只能进有限的域。4.0 是最后一班车——官方在同一段里直接承认：“Because of this [pause], the SDS team has <strong>expanded the scope</strong> of the SDTMIG v4.0.”</span></li>
+  </ol>
+  <p>所以“TAUG 早就有了，为什么现在才进”的答案是：它们不是被排在后面，而是<strong>全挤在同一个窗口</strong>。一次进 9 个域（3 核心 + 6 扩展），不是 CDISC 突然变勤奋，是清仓。</p>
+  <p class="small">一个<span class="infer">推断</span>：4.0 之后 TAUG 内容反而可能更快进标准。BC 不需要“域”这个稀缺资源，也不用等五年窗口，一个概念可以直接注册进库。第一、二、五道闸门会同时松动；剩下第三、四道才是 BC 真正要解决、也最难解决的问题。</p>
+</section>
+
+<section class="section" id="bc">
+  <div class="sec-head"><span class="sec-num">11</span><h2>BC 与 360i：下一站在哪</h2></div>
+  <p class="sec-sub">4.0 是这套“五年一版”机制的终点，接棒的是 Biomedical Concepts。它不是新域，也不是新变量表，而是三层彼此链接的定义。</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>层</th><th>是什么</th><th>关键字段</th></tr></thead>
+      <tbody>
+        <tr><td><strong>概念层</strong><br><span class="small">Biomedical Concept</span></td><td>标准无关的语义锚点。单位是“收缩压”这种可命名的医学概念，不是变量</td><td><span class="mono">bc_id</span>、<span class="mono">ncit_code</span>、<span class="mono">parent_bc_id</span>、<span class="mono">synonyms</span>、<span class="mono">definition</span>、<span class="mono">result_scales</span></td></tr>
+        <tr><td><strong>属性层</strong><br><span class="small">Data Element Concept</span></td><td>把概念拆成必须说清楚的属性，意义与表示分离</td><td><span class="mono">dec_id</span>、<span class="mono">dec_label</span>、<span class="mono">data_type</span>、<span class="mono">example_set</span></td></tr>
+        <tr><td><strong>实现层</strong><br><span class="small">Dataset Specialization</span></td><td>绑定到具体标准的具体变量，带值级元数据</td><td><span class="mono">vlm_group_id</span>、<span class="mono">sdtm_variable</span>、role、codelist</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>域名出现在哪一层：拿真实文件验证</h3>
+  <p>USDM 的完整示例（<span class="mono">cdisc-org/usdm</span> 的 <span class="mono">integration_test_files/full_1.json</span>）里，7 个 BC 条目的 <span class="mono">reference</span> 直接暴露了两类身份：</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>label</th><th>reference</th><th>类型</th></tr></thead>
+      <tbody>
+        <tr><td>Subject Age</td><td><span class="mono">/mdr/bc/packages/2025-04-01/biomedicalconcepts/C69260</span></td><td>概念</td></tr>
+        <tr><td>Sex</td><td><span class="mono">/mdr/bc/packages/2025-04-01/biomedicalconcepts/C28421</span></td><td>概念</td></tr>
+        <tr><td>Systolic Blood Pressure</td><td><span class="mono">/mdr/specializations/sdtm/packages/2025-04-01/datasetspecializations/SYSBP</span></td><td><span class="tag core">SDTM 特化</span></td></tr>
+        <tr><td>Diastolic Blood Pressure</td><td><span class="mono">/mdr/specializations/sdtm/packages/2025-04-01/datasetspecializations/DIABP</span></td><td><span class="tag core">SDTM 特化</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>注意两类路径的差别：<span class="mono">/bc/packages/</span> 对 <span class="mono">/specializations/sdtm/packages/</span>，各自带独立的包版本日期。而这份 285 KB 的文件里，<strong>“域”这个概念一次都没出现</strong>。</p>
+
+  <div class="cmp">
+    <div class="old">
+      <h4><span class="chip old">概念型</span> Subject Age</h4>
+      <ul>
+        <li>Numeric Age for Data Tabulation · decimal</li>
+        <li>Age Unit · string</li>
+        <li>Collection Date Time</li>
+        <li class="small">属性是<strong>语义名称</strong>，看不出落到哪个域</li>
+      </ul>
+    </div>
+    <div class="new">
+      <h4><span class="chip new">特化型</span> Systolic Blood Pressure → SYSBP</h4>
+      <ul>
+        <li><span class="mono">VSTESTCD</span> · <span class="mono">VSORRES</span> · <span class="mono">VSORRESU</span></li>
+        <li><span class="mono">VSPOS</span> · <span class="mono">VSLOC</span> · <span class="mono">VSLAT</span> · <span class="mono">VSDTC</span></li>
+        <li class="small">属性<strong>直接就是变量名</strong>，域由前缀给出</li>
+      </ul>
+    </div>
+  </div>
+
+  <p>三个读数：</p>
+  <ol class="steps">
+    <li><b>域属于实现层，这是实证</b><span>概念层属性叫 “Numeric Age”，特化层属性叫 <span class="mono">VSORRES</span>。分层不是说法，是字面上的。</span></li>
+    <li><b>概念身份落在 <span class="mono">VSTESTCD</span> 上</b><span>C25298（Systolic Blood Pressure 的码）不是挂在 BC 节点，而是挂在承载它的那个变量属性上。所以“这条记录是什么”由一个变量的 code 决定。</span></li>
+    <li><b>“bc_id 就是 NCIt C-code”只是近似</b><span>码形如 <span class="mono">C170981</span>，但 <span class="mono">codeSystem</span> 写的是 <span class="mono">http://www.cdisc.org</span>（版本 2024-09-27）——BC 包有自己的代码系统，只是借用了 NCIt 风格的标识符。做映射时这个命名空间差异会咬人。</span></li>
+  </ol>
+
+  <p>另外 <span class="mono">isRequired</span> / <span class="mono">isEnabled</span> 是真的会取不同值的。在 CORE 的 BC 测试数据里：<span class="mono">Vital Signs Position</span> 是 required，<span class="mono">Vital Signs Location</span>、<span class="mono">Laterality</span> 不是，<span class="mono">Test Method</span> 连 <span class="mono">isEnabled</span> 都是 false——“停用”不是“不要求填”，而是“这个属性在这次研究里根本不出现”。这正是 BC 能自动生成 spec 的原因：它不只说用哪些变量，还说哪些变量不进来。</p>
+
+  <h3>360i 的前世今生</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>时间</th><th>阶段</th><th>发生了什么</th></tr></thead>
+      <tbody>
+        <tr><td>2019-05</td><td>CDISC 360 启动</td><td>分 workstream 做 PoC，验证“元数据驱动自动化”是否可行</td></tr>
+        <tr><td>2020 Q4</td><td>PoC 收官</td><td>BC Maps、Study Builder、TFL Generator 原型</td></tr>
+        <tr><td>2021 Q1</td><td>360 白皮书</td><td>结论刺耳：标准不完整、缺 BC 层、Library 缺实现级元数据</td></tr>
+        <tr><td>2022-10-26</td><td>COSMoS 上线</td><td>第一个 BC 包发布，BC 从概念变成“能取到的东西”</td></tr>
+        <tr><td>2025-02-28</td><td>360i 启动会</td><td>“i” = Implementation，从概念验证转入落地</td></tr>
+        <tr><td>2025–2026</td><td>Phase 1 / Phase 2</td><td>连接式标准包、BC 社区、Open Rules + Engine 1.0；4 个 workstream、约 50 名志愿者</td></tr>
+        <tr><td>2027 →</td><td>Phase 3</td><td>一个治疗领域、七个关卡、外部可验证产物</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>关键转折在 2020 年：那轮 PoC 同时证明了“这条路可行”和“当时的标准撑不起来”。此后五年做的事，本质是补那四个窟窿——COSMoS 补 BC、CORE 补可执行规则、USDM 补设计端、360i 补工程化。</p>
+  <p>BC 数量是最硬的指标：2023-10 的 208 个 → 2024-04 的 302 个 → <strong>2026-07 的 1,475 个</strong>，两年多近 5 倍。但末端仍要人工，官方自认 <em>“Value-level metadata and variable origins still need manual post-processing.”</em></p>
+
+  <h3>BC 到底有什么用</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>谁受益</th><th>解决什么</th><th>落点</th></tr></thead>
+      <tbody>
+        <tr><td>写 spec 的人</td><td>define 里最费手工的 value-level metadata</td><td>一个概念对应一组固定的变量 + 角色 + CT，可直接生成 VLM 行</td></tr>
+        <tr><td>跨标准传输</td><td>SDTM ↔ FHIR ↔ ADaM 的映射从“N×M 手工对照表”变成“都指向同一锚点”</td><td>一个 DEC，两种表示</td></tr>
+        <tr><td>监管与校验</td><td>从“值合不合法”升级到“这个概念该有的东西是不是都有”</td><td>CORE 的 257 条 USDM 规则校验的正是 BC 自身</td></tr>
+        <tr><td>长期资产</td><td>新研究是“组装”而不是“重写”</td><td>概念可复用，不再受“域”这个稀缺资源限制</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="warn">
+    <span class="t">四条硬边界，别高估</span>
+    <strong>① 不产生数据集</strong>：4.0 之后提交格式仍是 SDTM 数据集，BC 只是它的上游定义。<br>
+    <strong>② 覆盖不全</strong>：1,475 个概念相对真实世界仍很少，新概念要靠 surrogate 占位。<br>
+    <strong>③ 取用有门槛</strong>：CDISC Library 的 BC 端点在会员墙后，非会员 401。<br>
+    <strong>④ 末端仍要人工</strong>：VLM 与 variable origin 官方承认要后处理。
+  </div>
+</section>
+
+<section class="section" id="core">
+  <div class="sec-head"><span class="sec-num">12</span><h2>CORE：规则变成可执行代码</h2></div>
+  <p class="sec-sub">4.0 的另一半不是文档，是规则。这一节是实际把规则包下载下来跑通统计的结果，不是转述新闻。</p>
+
+  <div class="kpis">
+    <div class="kpi"><div class="k">已发布规则</div><div class="v">823</div><div class="d">Published/ 下逐条可执行</div></div>
+    <div class="kpi"><div class="k">完全可执行</div><div class="v">746</div><div class="d">91%；其余 77 条会误报或漏报</div></div>
+    <div class="kpi"><div class="k">纯 SDTM 规则</div><div class="v">0</div><div class="d">已全部迁出 Published</div></div>
+    <div class="kpi"><div class="k">v4.0 规则</div><div class="v">0</div><div class="d">版本只到 3.4</div></div>
+  </div>
+
+  <div class="warn">
+    <span class="t">CORE 现在不是一套引擎一个仓库</span>
+    SDTM 与 FDA Business Rules 已经转到 Verisian 的 SQL 引擎。官方 README 原文：“Currently, SDTM-only rules are housed in the <span class="mono">Deprecated/</span> dir. This is due to ongoing work with Verisian on FDA Business Rules and SDTMIG rules.”
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>要跑什么</th><th>用哪个引擎</th><th>规则从哪来</th></tr></thead>
+      <tbody>
+        <tr><td><strong>SDTM</strong> / <strong>FDA Business Rules</strong></td><td><span class="mono">verisianHQ/cdisc-rules-engine</span>（Python + PostgreSQL）</td><td><span class="mono">cdisc-org/core-contributor</span></td></tr>
+        <tr><td><strong>TIG</strong> / <strong>USDM</strong> / <strong>SEND</strong></td><td><span class="mono">cdisc-org/cdisc-rules-engine</span>（原版）</td><td><span class="mono">cdisc-org/cdisc-open-rules</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>实测印证了这个分裂：<span class="mono">Published/</span> 下 823 条规则里，<strong>只涉及 SDTMIG 的为 0 条</strong>；163 条纯 SDTM 规则全部在 <span class="mono">Deprecated/</span>。剩下那些“涉及 SDTMIG”的 317 条，都是跨标准条目（SDTMIG + SEND 或 + TIG）。所以这个仓库现在的主力是 TIG 与 USDM，不是 SDTM。</p>
+
+  <h3>覆盖面</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>标准</th><th>规则数</th><th>标准</th><th>规则数</th></tr></thead>
+      <tbody>
+        <tr><td>TIG</td><td>330</td><td>SENDIG-DART</td><td>247</td></tr>
+        <tr><td>SDTMIG 3.2 / 3.3 / 3.4</td><td>317</td><td>SENDIG-GENETOX</td><td>235</td></tr>
+        <tr><td>USDM 3.0 / 4.0</td><td>257</td><td>SENDIG-AR</td><td>85</td></tr>
+        <tr><td>SENDIG</td><td>249</td><td>ADaMIG</td><td>1</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>按机构：CDISC 683 条、FDA 100 条（FDA 版集中在 SEND 与 SDTMIG 3.2–3.4）。<strong>没有 SDTMIG 4.0 的规则</strong>——这一点与第 01 节的监管口径互相印证：引擎能校验的版本，就是能递交的版本。</p>
+
+  <h3>一条规则长什么样</h3>
+  <p>每条规则一个目录：<span class="mono">rule.yml</span> + <span class="mono">positive/</span> + <span class="mono">negative/</span>，各带测试数据与期望输出 <span class="mono">results.csv</span>。核心是 <span class="mono">Check</span> 这棵可执行树：</p>
+  <div class="code-wrap"><pre>Check:
+  all:
+    - name: IECAT
+      operator: equal_to
+      value: INCLUSION
+      value_is_literal: true
+    - name: IEORRES
+      operator: not_equal_to
+      value: N
+      value_is_literal: true</pre></div>
+  <p>值钱的不是这段逻辑，是它同时带的出处：<span class="mono">Citations</span> 记原文引用、文档版本、章节（如 “IG v3.4 / 6.3.4 / Assumption 1”），<span class="mono">Rule Identifier</span> 对应旧编号（如 <span class="mono">CG0176</span>）。每条规则都能追到 IG 的某一句话——这比一份“检查清单”强得多。</p>
+  <p>值得注意：<span class="mono">Check</span> 里操作的是<strong>变量名</strong>（<span class="mono">IECAT</span>、<span class="mono">IEORRES</span>），不是 BC。规则层与 BC 层目前是两套东西，例外是那 257 条 USDM 规则——它们校验的正是 BC 自身（例如 <span class="mono">isRequired=true</span> 必须 <span class="mono">isEnabled</span>）。</p>
+
+  <h3>运行方式</h3>
+  <ul>
+    <li><strong>预编译包（最省事）</strong>：release <span class="mono">v1.0.0</span> 提供 <span class="mono">core-windows.zip</span>，153 MB，解压即用，不依赖本机 Python。</li>
+    <li><strong>pip 走不通</strong>：<span class="mono">cdisc-rules-engine</span> 要求 Python <span class="mono">&gt;=3.12,&lt;3.13</span>；本机是 3.13.14，需另建 3.12 环境。</li>
+    <li><strong>SQL 引擎</strong>：要跑 SDTM 与 FDA 规则，得另部署 PostgreSQL 版。</li>
+  </ul>
+</section>
+
+<section class="section" id="assets">
+  <div class="sec-head"><span class="sec-num">13</span><h2>本地资产：CT、规则包与接入记录</h2></div>
+  <p class="sec-sub">这一节记录两件不在任何 PDF 里的事：受控术语的当前版本，以及 CDISC Library 的接入边界。</p>
+
+  <h3>CDISC 受控术语：最新一期 2026-09-25</h3>
+  <p>NCI EVS 的站点不会按目录列文件，所以版本号是读出来的，不是猜的——<span class="mono">Changes.txt</span> 首列的 Release Date（1,068 条变更全部属于该日期），以及 ODM 里的 <span class="mono">FileOID="CDISC_CT.SDTM.2026-09-25"</span>，两处自校验一致。</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>文件</th><th>体积</th><th>内容</th></tr></thead>
+      <tbody>
+        <tr><td><span class="mono">SDTM Terminology 2026-09-25.txt</span></td><td>13.8 MB</td><td>主文件，TSV，1,222 个 codelist（可扩展 276）／46,020 条术语</td></tr>
+        <tr><td><span class="mono">… .xls</span> / <span class="mono">… .odm.xml</span></td><td>12.9 / 25.7 MB</td><td>Excel 版（OLE2 老格式）与 ODM 1.3.2，供工具链与 Define-XML 读取</td></tr>
+        <tr><td><span class="mono">SEND / ADaM / Define-XML</span></td><td>4.2 M / 58 K / 30 K</td><td>同为 2026-09-25</td></tr>
+        <tr><td><span class="mono">Protocol</span></td><td>131 KB</td><td><strong>2025-09-26</strong>，该包此后未再更新</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="warn">
+    <span class="t">CT 还没跟上 4.0 草案</span>
+    <span class="mono">--CLASI</span> / <span class="mono">DVCLASI</span> 官方明确“暂不建 CT”（原文：the CT and SDS teams <em>chose to not create SDTM CT for DVCLASI at this time</em>）；<span class="mono">CRACE</span>/<span class="mono">CETHNIC</span> 在 CT 里搜不到，只有旧名 <span class="mono">RACEC</span>/<span class="mono">ETHNICC</span>；<span class="mono">--RSCNT</span>、<span class="mono">--TRTCD</span>、<span class="mono">--CBRFL</span> 与 NSV 的 Role 分类也都没有 codelist。<strong>结论：v4.0 新增变量大多得按 sponsor-defined 处理，不能假设“去 CT 里找现成的”。</strong>
+  </div>
+
+  <h3>CDISC Library API：key 有效，但没有会员权限</h3>
+  <p>一次实际接入的结论：密钥本身通过网关校验，卡在订阅授权范围。判断依据是三种 401 的响应体完全不同：</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>情形</th><th>响应体</th><th>含义</th></tr></thead>
+      <tbody>
+        <tr><td>不带 key</td><td>152 B · <span class="mono">missing subscription key</span></td><td>网关要求认证</td></tr>
+        <tr><td>假 key / 少一位</td><td>143 B · <span class="mono">invalid subscription key</span></td><td>密钥无效</td></tr>
+        <tr><td><strong>有效但无权限</strong></td><td>102 B · <span class="mono">Members-only content</span></td><td><strong>通过网关，卡在会员</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>认证方式由服务器自己声明：<span class="mono">WWW-Authenticate: AzureApiManagementKey realm="…/mdr/bc", name="api-key", type="header"</span>。即主机 <span class="mono">api.library.cdisc.org</span>、header 名 <span class="mono">api-key</span>；<span class="mono">Subscription-Key</span>、Bearer、query 参数都会被拒。</p>
+  <p class="small">修复路径：确认账号会员在有效期内（企业席位常见问题是管理员续费后未把 key 重新绑定），再重新生成一枚。之所以把这条写进报告，是因为“BC 有价值”与“BC 取得到”是两件事——第 11 节的四条边界里，第三条就是这个。</p>
+
+  <h3>本地留档清单</h3>
+  <div class="badge-row">
+    <span class="badge">9 份 PDF 原文</span>
+    <span class="badge">8 份全文抽取</span>
+    <span class="badge">CT 5 个包 · 55 MB</span>
+    <span class="badge">CORE 823 条规则 · 420 MB</span>
+    <span class="badge">BC 示例与打平数据</span>
+  </div>
+  <p class="small">目录、口径与方法见本地 <span class="mono">sources.md</span>、<span class="mono">ct/README.md</span>、<span class="mono">bc/README.md</span>、<span class="mono">core/README.md</span>。PDF 与规则包未随本网页发布（版权与体积原因），仅作本地证据链。</p>
+</section>
+
+<section class="section" id="actions">
+  <div class="sec-head"><span class="sec-num">14</span><h2>迁移行动清单：现在做什么，不做什么</h2></div>
+  <p class="sec-sub">按“是否影响在跑项目”分成三档。原则：预研可以提前，切换必须等。</p>
+
+  <h3>10.1 现在就能做（不影响在跑项目）</h3>
+  <ol class="steps">
+    <li><b>盘点 SUPP-- 资产</b><span>统计宏库、项目程序、验证规则中所有生成/读取/合并 SUPP 的位置；记录每个 SUPP 使用的 IDVAR 类型与 QVAL 长度。这是工作量估算的基线。</span></li>
+    <li><b>清点 --BLFL</b><span>查 SDTM spec、ADaM 派生、TLF 定义中所有依赖 --BLFL 的地方；评估改用 --LOBXFL 或项目自定义基线算法的可行性。这是优先级最高的迁移项。</span></li>
+    <li><b>改造 spec 模板</b><span>预留 Variable Group、Root C-code、Root Definition、Notes、Examples 字段；NSV 增加 type、length、codelist、origin、role 五类元数据。先做模板，不改项目。</span></li>
+    <li><b>define.xml PoC</b><span>用一个小型研究，把 SUPP 的 value-level metadata 改成 NS-- 的 variable-level metadata，验证生成工具与审阅链路。</span></li>
+    <li><b>新场景 pilot</b><span>若管线中有多次参与、事件裁决、消化系统项目，各做一个 DC/EA/GI 的 mapping pilot；没有就先不投入。</span></li>
+    <li><b>读 Sections 1–4</b><span>等正式版发布后精读；现在可先读 2026-02 webinar 与 4A.2 的章节结构，建立预期。</span></li>
+  </ol>
+
+  <h3>10.2 正式版发布后再做</h3>
+  <ul>
+    <li><strong>先读 Appendix E（Revision History）</strong>：逐条核对变量名、域规则、移除项；这是最权威的变更清单。</li>
+    <li><strong>双轨运行</strong>：在跑项目继续 3.4 交付；新项目或 pilot 用 4.0 影子运行，积累差异清单。</li>
+    <li><strong>更新验证工具</strong>：等 CDISC 发布 v4.0 Open Rules 包，或等 P21 支持；不要用 3.4 规则硬验 4.0 数据。</li>
+    <li><strong>培训与文档</strong>：DM/统计/审阅三方都要理解 NS-- 与 DC；SDRG 的写法也要调整。</li>
+    <li><strong>跟踪 FDA Catalog</strong>：只有 Catalog 列入 v4.0 后，才谈递交切换；且按 study start 日期定版本。</li>
+  </ul>
+
+  <h3>10.3 明确不要做</h3>
+  <div class="risk">
+    <span class="t">三条红线</span>
+    <strong>①</strong> 不要把在跑项目或近期递交切到 4.0。FDA 现行要求仍是 3.4，v4.0 不在 Catalog。<br>
+    <strong>②</strong> 不要把二手文章的变量名写进生产 spec。--CLASI、AGERLO/AGERHI、--RSCNT 是官方写法，但正式版仍可能微调。<br>
+    <strong>③</strong> 不要假设“CDISC 发布 = 可递交”。监管落地通常滞后，且需要 Catalog 更新与 TCG 配套。
+  </div>
+
+  <h3>10.4 迁移风险矩阵</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>变更</th><th>影响面</th><th>工作量</th><th>优先级</th><th>建议动作</th></tr></thead>
+      <tbody>
+        <tr><td>SUPP-- → NS--</td><td>所有项目</td><td>高</td><td>P1</td><td>先盘点，再做 PoC；宏库重写</td></tr>
+        <tr><td>--BLFL 移除</td><td>所有 Findings 项目</td><td>中</td><td>P1</td><td>清点 ADaM 基线派生，改 --LOBXFL</td></tr>
+        <tr><td>DC / MSI</td><td>有多次参与的项目</td><td>中高</td><td>P2</td><td>按新规则重建 DM/DC 关系</td></tr>
+        <tr><td>EA / GI</td><td>特定治疗领域</td><td>中</td><td>P3</td><td>有场景再做 pilot</td></tr>
+        <tr><td>变量增删</td><td>多数项目</td><td>低中</td><td>P2</td><td>更新 spec 与映射规则</td></tr>
+        <tr><td>元数据重构</td><td>所有项目</td><td>中（持续）</td><td>P1</td><td>改模板、改 define.xml、培训</td></tr>
+        <tr><td>扩展域（CC/LC/AU/ED/HM/IG）</td><td>少数项目</td><td>低</td><td>P4</td><td>观察定稿状态，暂不投入</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="section" id="evidence">
+  <div class="sec-head"><span class="sec-num">15</span><h2>证据分级与口径冲突</h2></div>
+  <p class="sec-sub">这份报告尽量让每个判断都能回溯到原文；冲突处明确标注，而不是取一个“看起来合理”的说法。</p>
+
+  <h3>11.1 证据等级</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>等级</th><th>来源类型</th><th>本报告中的编号</th><th>使用方式</th></tr></thead>
+      <tbody>
+        <tr><td><strong>A</strong></td><td>CDISC 官方页面 / 公告 / 会议演讲、FDA 公告</td><td>A1–A14</td><td>直接作为事实依据</td></tr>
+        <tr><td><strong>B</strong></td><td>PHUSE / PharmaSUG 论文（作者多为 CDISC 志愿者）</td><td>B1–B3</td><td>技术细节依据；与 A 冲突时以 A 为准</td></tr>
+        <tr><td><strong>C</strong></td><td>行业博客、咨询公司解读、中文二次整理</td><td>C1–C4</td><td>仅作线索与交叉验证</td></tr>
+        <tr><td><strong>D</strong></td><td>百科、无出处数字、与官方矛盾的预测</td><td>—</td><td>不采用</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>11.2 五个口径冲突</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>冲突点</th><th>不同说法</th><th>本报告采用</th><th>理由</th></tr></thead>
+      <tbody>
+        <tr><td>发布时间</td><td>Q4 2026 / 2027 / Q2 2027</td><td>2027 年，Q2 2027</td><td>2026-10 官方 4A.2 最新；早期目标已延期</td></tr>
+        <tr><td>新域数量</td><td>3 个 / 9 个</td><td>3 核心 + 6 扩展</td><td>4A.2 的 Expanded Scope 星号</td></tr>
+        <tr><td>DV 分级变量</td><td>--CLASSI / DVCLASI</td><td>--CLASI（实例 DVCLASI）</td><td>官方 webinar 变量表</td></tr>
+        <tr><td>年龄范围变量</td><td>AGELO/AGEHI / AGERLO/AGERHI</td><td>AGERLO / AGERHI</td><td>官方 webinar 变量表</td></tr>
+        <tr><td>PP 域弃用</td><td>roadmap 列过 / 会议材料未提</td><td>待确认</td><td>未在 2026 评审材料中交叉验证，不能当确定变更</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>11.3 如何自行核验</h3>
+  <ol>
+    <li>查状态：<a href="https://www.cdisc.org/standards/foundational/sdtmig/sdtmig-v4-0" target="_blank" rel="noopener">SDTMIG v4.0 专页</a> 是否仍显示 “Resolving Public Review Comments”。</li>
+    <li>查日期：<a href="https://www.cdisc.org/standards/timeline" target="_blank" rel="noopener">Standards Timeline</a> 与 <a href="https://www.cdisc.org/standards/in-development" target="_blank" rel="noopener">Standards in Development</a>。</li>
+    <li>查变更清单：正式版发布后看 <strong>Appendix E（Revision History）</strong>，不要只看会议 PPT。</li>
+    <li>查监管：<a href="https://www.fda.gov/regulatory-information/search-fda-guidance-documents/data-standards-catalog" target="_blank" rel="noopener">FDA Data Standards Catalog</a> 是否列入 v4.0，以及生效日期。</li>
+  </ol>
+</section>
+
+<section class="section" id="refs">
+  <div class="sec-head"><span class="sec-num">16</span><h2>参考资料库</h2></div>
+  <p class="sec-sub">9 份原文已下载到本地 <span class="mono">references/</span>，提取文本在 <span class="mono">assets/text/</span>。出于版权与体积考虑，PDF 未随本网页发布。</p>
+
+  <h3>官方资料（A）</h3>
+  <div class="ref-grid">
+    <div class="ref" id="ref-A7">
+      <div class="rid">A7 · 官方 · 2026-02-18</div>
+      <div class="rt">SDTMIG v4.0 / SDTM v3.0 Public Review Webinar</div>
+      <div class="rm">45 页。变量精确名称与限制、NSV/DC 规则、移除变量。本报告变量表的首选依据。</div>
+      <div class="rl"><span class="cite-local">原文已本地归档</span><a href="https://www.cdisc.org/sites/default/files/pdf/SDTMIGv4.0_Webinar_Feb2026.pdf" target="_blank">原始链接</a></div>
+    </div>
+    <div class="ref" id="ref-A8">
+      <div class="rid">A8 · 官方 · 2026-10-05</div>
+      <div class="rt">2026 US Interchange 4A.2：What's Coming in SDTMIG v4.0</div>
+      <div class="rm">最新状态与里程碑、9 个新域的核心/扩展标注、Q2 2027 口径。</div>
+      <div class="rl"><span class="cite-local">原文已本地归档</span><a href="https://www.cdisc.org/sites/default/files/interchange/presentations/public/4A.2%20SDTMIG%204.0.pdf" target="_blank">原始链接</a></div>
+    </div>
+    <div class="ref" id="ref-A9">
+      <div class="rid">A9 · 官方 · 2025-10-14</div>
+      <div class="rt">2025 US Interchange 5B.2：What's New in SDTMIG v4.0</div>
+      <div class="rm">变更总览、元数据新旧结构、--BLFL 移除理由、Sections 1–4 新目录。</div>
+      <div class="rl"><span class="cite-local">原文已本地归档</span><a href="https://www.cdisc.org/sites/default/files/interchange/presentations/public/5B.2%20What%27s%20New%20in%20SDTMIG%204.0.pdf" target="_blank">原始链接</a></div>
+    </div>
+    <div class="ref" id="ref-A10">
+      <div class="rid">A10 · 官方 · 2025-10-14</div>
+      <div class="rt">2025 US Interchange 5B.3：Demographics (DM) and DC</div>
+      <div class="rm">DC 的十年历史、规则、与 FDA TCG 的差异、DM/DC 示例。</div>
+      <div class="rl"><span class="cite-local">原文已本地归档</span><a href="https://www.cdisc.org/sites/default/files/interchange/presentations/public/5B.3%20An%20Overview%20of%20Demographics%20for%20Multiple%20Participations%20(DC).pdf" target="_blank">原始链接</a></div>
+    </div>
+    <div class="ref" id="ref-A11">
+      <div class="rid">A11 · 官方 · 2026-10-05</div>
+      <div class="rt">2026 US Interchange 4A.1：SDTM v3.0</div>
+      <div class="rm">模型层结构变化：Qualifier 简化、Variable Groups、Variable Relationships。</div>
+      <div class="rl"><span class="cite-local">原文已本地归档</span><a href="https://www.cdisc.org/sites/default/files/interchange/presentations/public/4A.1%20SDTM%203.0.pdf" target="_blank">原始链接</a></div>
+    </div>
+    <div class="ref" id="ref-A12">
+      <div class="rid">A12 · 官方 · 2026-09-21</div>
+      <div class="rt">2026 US Interchange 5A.1：SUPP to NSV</div>
+      <div class="rm">NSV 实现规则、6 条 assumption、SAS 合并代码、NSDM 示例。</div>
+      <div class="rl"><span class="cite-local">原文已本地归档</span><a href="https://www.cdisc.org/sites/default/files/interchange/presentations/public/5A.1%20SUPP%20to%20NSV.pdf" target="_blank">原始链接</a></div>
+    </div>
+  </div>
+
+  <h3>官方页面与公告</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>编号</th><th>资料</th><th>日期</th><th>链接</th></tr></thead>
+      <tbody>
+        <tr id="ref-A1"><td>A1</td><td>CDISC SDTMIG 标准页（最新正式版 v3.4）</td><td>2021-11-29</td><td><a href="https://www.cdisc.org/standards/foundational/sdtmig" target="_blank">cdisc.org/standards/foundational/sdtmig</a></td></tr>
+        <tr id="ref-A2"><td>A2</td><td>SDTMIG v4.0 专页（状态：Resolving Public Review Comments）</td><td>2026-12-01 访问</td><td><a href="https://www.cdisc.org/standards/foundational/sdtmig/sdtmig-v4-0" target="_blank">cdisc.org/.../sdtmig-v4-0</a></td></tr>
+        <tr id="ref-A3"><td>A3</td><td>Standards in Development（预计 2027）</td><td>2026-12-01 访问</td><td><a href="https://www.cdisc.org/standards/in-development" target="_blank">cdisc.org/standards/in-development</a></td></tr>
+        <tr id="ref-A4"><td>A4</td><td>Standards Timeline（2026-08-20 生成）</td><td>2026-08-20</td><td><a href="https://www.cdisc.org/standards/timeline" target="_blank">cdisc.org/standards/timeline</a></td></tr>
+        <tr id="ref-A5"><td>A5</td><td>Public Review：SDTMIG v4.0 Expanded Scope — CC/RS（截止 2026-12-12）</td><td>2026-12-12</td><td><a href="https://www.cdisc.org/public-review/sdtmig-v4-0-expanded-scope-ccrs-domains" target="_blank">cdisc.org/public-review/...</a></td></tr>
+        <tr id="ref-A6"><td>A6</td><td>公开评审公告（评审 2026-04-06 关闭；Wiki 标注 DRAFT）</td><td>2026-02</td><td><a href="https://mailchi.mp/cdisc.org/europe2026-12873409" target="_blank">mailchi.mp/cdisc.org/europe2026-12873409</a></td></tr>
+        <tr id="ref-A13"><td>A13</td><td>FDA Federal Register：v3.4 支持/强制日期</td><td>2023-12-13</td><td><a href="references/11_FDA_FederalRegister_2023-27310_SDTMIG34.html" target="_blank">本地 HTML</a> · <a href="https://www.govinfo.gov/content/pkg/FR-2023-12-13/html/2023-27310.htm" target="_blank">govinfo</a></td></tr>
+        <tr id="ref-A14"><td>A14</td><td>CDISC Open Rules / CORE V1.0（2026-11-03 发布）</td><td>2026-11-03</td><td><a href="https://www.cdisc.org/core/cdisc-open-rules" target="_blank">cdisc.org/core/cdisc-open-rules</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>PHUSE / PharmaSUG 论文（B）</h3>
+  <div class="ref-grid">
+    <div class="ref" id="ref-B1">
+      <div class="rid">B1 · PharmaSUG 2025 · 2025-10-02</div>
+      <div class="rt">Diane Wold：Upcoming Changes to the SDTM and SDTMIG</div>
+      <div class="rm">结构变化、NSV 的 IDVAR 规则（SV 用 VISITNUM）、Qualifier 子类取消的细节。</div>
+      <div class="rl"><span class="cite-local">原文已本地归档</span><a href="https://pharmasug.org/download/sde/nc2025/PharmaSUG-NCSDE_2025-09.pdf" target="_blank">原始链接</a></div>
+    </div>
+    <div class="ref" id="ref-B2">
+      <div class="rid">B2 · PharmaSUG 2026 DS13</div>
+      <div class="rt">Kristin Kelly：SDTMIG v4.0: Are You Ready For It?</div>
+      <div class="rm">变量表、NSV/DC/EA/DV/GI 实现细节与示例、四类 MSI 场景、扩展范围。</div>
+      <div class="rl"><span class="cite-local">原文已本地归档</span><a href="https://phuse.s3.eu-central-1.amazonaws.com/Archive/2026/Connect/US/Austin/PAP_DS13.pdf" target="_blank">原始链接</a></div>
+    </div>
+    <div class="ref" id="ref-B3">
+      <div class="rid">B3 · PHUSE APAC 2026 DS01</div>
+      <div class="rt">Embracing the Semantic Shift: SDTMIG 4.0 and Intelligent Standards</div>
+      <div class="rm">NSV 与语义层、CDISC Library / Biomedical Concepts 的背景。</div>
+      <div class="rl"><span class="cite-local">原文已本地归档</span><a href="https://phuse.s3.eu-central-1.amazonaws.com/Archive/2026/Connect/APAC/Hyderabad/PAP_DS01.pdf" target="_blank">原始链接</a></div>
+    </div>
+  </div>
+
+  <h3>二手解读（C，仅交叉参考）</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>编号</th><th>资料</th><th>日期</th><th>链接</th><th>使用注意</th></tr></thead>
+      <tbody>
+        <tr id="ref-C1"><td>C1</td><td>Clinical Standards Hub：Public Review Preview</td><td>2026-02-06</td><td><a href="https://www.clinstandards.org/blog/sdtm-v3-0-and-sdtmig-v4-0-public-review-preview-1770418967209" target="_blank">链接</a></td><td>结构清晰；变量名有误</td></tr>
+        <tr id="ref-C2"><td>C2</td><td>Clinventive：2026 Interchange 全量汇总</td><td>2026-10-13</td><td><a href="https://clinventive.com/blog/cdisc-us-interchange-2026-in-one-read" target="_blank">链接</a></td><td>用于定位原始演讲</td></tr>
+        <tr id="ref-C3"><td>C3</td><td>归海刀刀：SDTMIG V4.0 前瞻（腾讯云转载）</td><td>2025-03-13</td><td><a href="https://cloud.tencent.com/developer/article/2504602" target="_blank">链接</a></td><td>含 roadmap 变更表；时间线已过时</td></tr>
+        <tr id="ref-C4"><td>C4</td><td>微信公众号：SUPPQUAL 退役，BLFL 删除</td><td>2026</td><td>临时签名链接，不长期有效</td><td>SAS 视角好；变量名以 A7 为准</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="small">抓取与提取说明：以上 PDF 于 2026-12-01 抓取；文本用本地 PDF 解析工具提取到 <span class="mono">assets/text/</span>，未做人工逐字校对。引用具体数字时，以 PDF 原页为准。完整清单与冲突处理见 <span class="mono">sources.md</span>。</p>
+</section>
+
+<section class="section" id="glossary">
+  <div class="sec-head"><span class="sec-num">17</span><h2>术语表</h2></div>
+  <p class="sec-sub">只收本报告反复出现、且容易混淆的词。</p>
+  <dl class="glossary">
+    <dt>NS-- / NSV</dt><dd>Non-standard Variables dataset。替代 SUPP-- 的水平结构非标准变量数据集，每个 parent 域最多一个。</dd>
+    <dt>MSI</dt><dd>Multiple Subject Instances。受试者多次筛选、多次入组，或身体多个焦点分别参与。</dd>
+    <dt>DC</dt><dd>Demographics for Multiple Participations。记录每次参与的人口学域；与 DM 共享假设，但增加 DCSEQ、FOCID。</dd>
+    <dt>SUBJID</dt><dd>Subject Identifier for the Participation。一次参与的唯一标识；4.0 起进入所有受试者级域。</dd>
+    <dt>FOCID</dt><dd>Focus of Study-Specific Interest。用于区分同一受试者的不同研究焦点（如左眼/右眼）。</dd>
+    <dt>EA</dt><dd>Event Adjudication。事件裁决域，使用 Findings About 结构；只记录裁决过程，不改原始 AE/LB。</dd>
+    <dt>GI</dt><dd>Gastrointestinal System Findings。消化系统形态与生理发现；诊断操作仍在 PR/FAPR。</dd>
+    <dt>CC</dt><dd>Clinical Classifications。临床分类量表域，从 RS 中拆出；扩展范围。</dd>
+    <dt>LC</dt><dd>Laboratory Test Results in Conventional Units。常规单位实验室结果；FDA 要求随 LB 单独提交；扩展范围。</dd>
+    <dt>IDVARVLN</dt><dd>Identifying Variable Numeric Value。NS-- 中替代 IDVARVAL 的数值型关联值。</dd>
+    <dt>--LOBXFL</dt><dd>Last Observation Before Exposure Flag。首次暴露前最后一次非缺失评估；3.3 引入，4.0 承接 --BLFL。</dd>
+    <dt>Root C-code</dt><dd>root variable 在 NCI Thesaurus 中的 C-code，如 STUDYID = C83082；4.0 规范表新增列。</dd>
+    <dt>BIMO</dt><dd>Bioresearch Monitoring。FDA 的生物研究监测；DV 分级变量 --CLASI 的主要驱动力之一。</dd>
+    <dt>sdTCG</dt><dd>Study Data Technical Conformance Guide。FDA 的技术符合性指南；DC 的设计与其旧做法有差异。</dd>
+    <dt>CORE</dt><dd>CDISC Open Rules Engine。执行机器可读规则的参考实现；V1.0 于 2026-11-03 发布，覆盖 3.2/3.3/3.4。</dd>
+    <dt>BC</dt><dd>Biomedical Concepts。CDISC 下一阶段的核心，v4.0 之后标准开发将转向此处。</dd>
+  </dl>
+</section>
+
+<footer>
+  <p><strong>关于本报告</strong>：由公开资料整理而成，编制于 2026-12-01。所有事实尽量标注来源；标注“推断”的句子是基于公开信息的判断，不是 CDISC 官方结论。本报告不是 CDISC 官方译本，也不构成监管递交建议。</p>
+  <p><strong>更新记录</strong>：v1.0 · 2026-12-01 · 初版；覆盖版本状态、NS--、DC、EA/GI、变量表、元数据重构、迁移清单与资料库。<br>v1.1 · 2026-12-02 · 增补第 10–13 节：三时钟与五道闸门、BC 与 360i、CORE 规则实测、CT 与 API 接入记录。</p>
+  <p><strong>下一步建议</strong>：正式版发布后，用 Appendix E 做一次全量核对，并把 <span class="mono">sources.md</span> 的证据等级表更新为“已定稿”。</p>
+</footer>
+
+</div>
+</main>
+</div>
+<button id="top" title="回到顶部">↑</button>
+<script>
+(function(){
+  var progress = document.getElementById('progress');
+  var topBtn = document.getElementById('top');
+  function onScroll(){
+    var h = document.documentElement.scrollHeight - window.innerHeight;
+    var y = window.scrollY || document.documentElement.scrollTop;
+    progress.style.width = (h > 0 ? (y / h * 100) : 0) + '%';
+    if (y > 600) topBtn.classList.add('show'); else topBtn.classList.remove('show');
+  }
+  window.addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+  topBtn.addEventListener('click', function(){ window.scrollTo({top:0, behavior:'smooth'}); });
+
+  var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+  var map = {};
+  links.forEach(function(a){
+    var id = a.getAttribute('href').slice(1);
+    var el = document.getElementById(id);
+    if (el) map[id] = a;
+  });
+  if ('IntersectionObserver' in window) {
+    var obs = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting) {
+          links.forEach(function(a){ a.classList.remove('active'); });
+          var a = map[e.target.id];
+          if (a) a.classList.add('active');
+        }
+      });
+    }, {rootMargin:'-15% 0px -70% 0px', threshold:0});
+    Object.keys(map).forEach(function(id){ obs.observe(document.getElementById(id)); });
+  }
+
+  document.querySelectorAll('.copy').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var pre = btn.parentElement.querySelector('pre');
+      var text = pre ? pre.innerText : '';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function(){
+          btn.textContent = '已复制';
+          setTimeout(function(){ btn.textContent = '复制'; }, 1500);
+        });
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = text; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); btn.textContent = '已复制'; } catch(e) {}
+        document.body.removeChild(ta);
+        setTimeout(function(){ btn.textContent = '复制'; }, 1500);
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>
