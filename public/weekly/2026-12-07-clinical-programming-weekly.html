@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>临床统计编程周报 · 2026-12-07</title>
+<style>:root{
+  --paper:#fbfaf7; --card:#ffffff; --ink:#17181a; --muted:#5f6368;
+  --line:#e2e0d9; --line-soft:#eeece6;
+  --accent:#1b4f8a; --accent-soft:#eef3fa;
+  --ev:#0f7b5f; --ev-soft:#eef6f2;
+  --warn:#9a5b12; --warn-soft:#fbf3e8;
+  --maxw:880px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Hiragino Sans GB",sans-serif;
+  font-size:15.5px; line-height:1.78;
+}
+.wrap{max-width:var(--maxw); margin:0 auto; padding:0 28px 80px}
+header.mast{padding:56px 0 26px; border-bottom:1px solid var(--line)}
+.kicker{font-size:11.5px; letter-spacing:.16em; text-transform:uppercase; color:var(--accent); font-weight:700}
+h1{
+  font-family:Georgia,"Songti SC","SimSun",serif; font-weight:600;
+  font-size:34px; line-height:1.3; margin:14px 0 10px; letter-spacing:.01em;
+}
+.sub{color:var(--muted); font-size:13.5px; margin:0}
+.byline{
+  margin-top:22px; padding-top:14px; font-size:12.5px; color:var(--muted);
+  background-image:linear-gradient(90deg,var(--accent) 0 50%,var(--ev) 50% 100%);
+  background-repeat:no-repeat; background-size:100% 2px; background-position:0 0;
+}
+.byline strong{color:var(--ink); font-weight:600}
+section{margin-top:44px}
+h2{
+  font-family:Georgia,"Songti SC","SimSun",serif; font-size:21px; font-weight:600;
+  margin:0 0 6px; padding-top:18px; border-top:1px solid var(--line);
+}
+h2 .num{color:var(--accent); font-size:14px; margin-right:10px; font-family:system-ui,sans-serif; font-weight:700}
+.section-note{color:var(--muted); font-size:13px; margin:0 0 22px}
+.tldr{background:var(--card); border:1px solid var(--line); border-left:3px solid var(--ev); padding:20px 24px 8px}
+.tldr ol{margin:0; padding-left:20px}
+.tldr li{margin:0 0 14px; padding-left:4px}
+.tldr b{color:var(--ev); font-weight:600}
+.item{
+  background:var(--card); border:1px solid var(--line); border-radius:2px;
+  padding:18px 22px 16px; margin:0 0 14px;
+}
+.item h3{
+  font-size:16px; font-weight:600; line-height:1.55; margin:0 0 9px;
+  font-family:Georgia,"Songti SC","SimSun",serif;
+}
+.item h3 .idx{color:var(--accent); font:700 12px system-ui,sans-serif; margin-right:9px; vertical-align:2px}
+.meta{font-size:12px; color:var(--muted); margin:0 0 12px; display:flex; flex-wrap:wrap; gap:8px; align-items:center}
+.pill{
+  display:inline-block; font-size:10.5px; letter-spacing:.04em; padding:1px 7px;
+  border:1px solid var(--line); border-radius:2px; color:var(--muted); background:#fafaf8;
+  white-space:nowrap;
+}
+.pill.first{color:var(--ev); border-color:#bcdcd0; background:var(--ev-soft)}
+.pill.second{color:var(--warn); border-color:#e8d5b5; background:var(--warn-soft)}
+.pill.date{color:var(--accent); border-color:#c9d9ec; background:var(--accent-soft)}
+.row{display:grid; grid-template-columns:76px 1fr; gap:8px 12px; margin:0 0 9px; font-size:14px}
+.row .lab{color:var(--ev); font-size:12px; font-weight:600; padding-top:3px; white-space:nowrap}
+.row .lab.n{color:var(--accent)}
+.row p{margin:0}
+.links{margin:11px 0 0; padding-top:10px; border-top:1px solid var(--line-soft); font-size:12.5px; word-break:break-all}
+.links a{color:var(--accent); text-decoration:none; border-bottom:1px solid #c9d9ec}
+.links a:hover{border-bottom-color:var(--accent)}
+.links .lbl{color:var(--muted); margin-right:6px}
+.caveat{background:#fff; border:1px solid var(--line); padding:18px 22px 6px}
+.caveat h3{font-size:14px; margin:0 0 8px; color:var(--warn)}
+.caveat ul{margin:0 0 14px; padding-left:20px}
+.caveat li{margin:0 0 8px; font-size:13.5px}
+.watch{width:100%; border-collapse:collapse; font-size:13.5px; background:#fff}
+.watch th,.watch td{border-bottom:1px solid var(--line-soft); padding:10px 10px; text-align:left; vertical-align:top}
+.watch th{color:var(--muted); font-size:12px; font-weight:600; background:#fafaf8; border-top:1px solid var(--line)}
+.watch td:first-child{color:var(--accent); font-weight:600; font-size:12.5px; white-space:nowrap}
+.watch a{color:var(--accent); text-decoration:none; border-bottom:1px solid #c9d9ec}
+.empty{color:var(--muted); font-style:normal; background:var(--ev-soft); border-left:2px solid var(--ev); padding:10px 14px; font-size:13.5px; margin:0 0 14px}
+.supplement{background:#fff; border:1px solid var(--line); border-left:3px solid var(--accent); padding:14px 18px 4px; font-size:13.5px; margin:0 0 18px; color:var(--ink)}
+.supplement p{margin:0 0 10px}
+footer{margin-top:52px; padding-top:18px; border-top:1px solid var(--line); font-size:12px; color:var(--muted)}
+footer p{margin:0 0 6px}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:.9em; background:#f2f1ec; padding:1px 4px; border-radius:2px}
+@media(max-width:640px){
+  .wrap{padding:0 18px 60px} h1{font-size:27px}
+  .row{grid-template-columns:1fr; gap:2px} .row .lab{padding-top:0}
+  .watch td:first-child{white-space:normal}
+}</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="mast">
+  <div class="kicker">Clinical Programming Weekly · Jinbei</div>
+  <h1>临床统计编程周报</h1>
+  <p class="sub">覆盖 2026-12-01 00:00 — 2026-12-07（含运行当日，共 7 天；检索截止 23:26 CST）　｜　制药与监管 · 临床研究与统计方法 · 统计编程 · CDISC · AI</p>
+  <div class="byline">生成于 <strong>2026-12-07 23:26 CST</strong>　·　本期收录 <strong>18 条</strong>（跨期补录 0 条）　·　检索：anysearch-client 路径 B（先 get_sub_domains 查证合法子域与必填参数，batch_search 并行）+ 中文公众号定向检索（固定信息源）+ 运行当日增量补检 + 宿主时效性检索（近 7 天 / 近 3 天 / 当日）+ Federal Register API、CRAN by-date、arXiv abs、GitHub Releases API 与一手官网逐条复核日期　·　去重：跨期去重清单，本期启动时 108 条上期链接全部跳过；本期新增只收条目原文链接　·　跨期补检区间：<strong>空区间（上一期截止 2026-12-02 10:45 CST 晚于本期窗口起点 12-01 00:00 CST），本期无跨期补录；详见第 ⑧ 节</strong></div>
+</header>
+
+<section>
+  <h2><span class="num">①</span>本周 TL;DR</h2>
+  <p class="section-note">先给判断，后给证据。以下 4 条是编者按「对日常交付的影响」排出的取舍，不是原文结论。</p>
+  <div class="tldr"><ol>
+      <li><b>监管侧五件一手动作，其中两条直接落在递交与安全性数据链。</b> FDA 12-03 定稿 ICH E6(R3) Annex 2（分散式 / 实用性试验与 RWD、quality by design），12-07 又挂出《上市后安全性报告电子递交》修订草案（Docket FDA-2001-D-0067，<code>Draft Not for implementation</code>）；NMPA 116 号公告把 ICH E2D(R1) 分两段落地（12-01 可适用 / 2027-06-01 应适用）；EMA 12-03 公布新欧盟药品法规，审评时限 210 → 180 天；CDE 12-03 / 12-07 连发三份临床试验技术指导原则。判断：先把「试验数据源清单与关键质量因素」「ICSR 唯一病例号与随访版本规则」「儿童 RWE 外推的分析集与 Define-XML 口径」列成待办，别等方案定稿才补。</li>
+      <li><b>方法学与 R 工具本周同时指向「别用默认设置」。</b> 三篇 arXiv 预印本分别处理时变非依从下的 always-complier estimand、basket trial 用 BH 程序跨臂借力、处理变量本身缺失时的贝叶斯填补；CRAN 本周窗口 411 个新 / 更新包里，选出 <code>trtswitch</code> 0.2.9、<code>wintime</code> 1.0.2、<code>smcfcs</code> 2.1.0、<code>missr</code> 2.2.0 四个可直接对照的实现。判断：estimand 与依从性、多重性假设族、缺失机制假设必须在 SAP / 分析说明书写出依据，不能只写方法名；升包前先核对源码与 Windows 二进制版本是否一致。</li>
+      <li><b>AI 侧第一次同时拿到「可核对的数字」和「反例」。</b> Cytel 12-02 对 PHUSE EU Connect 2026 的 203 份投稿做自动术语筛选：202 份可读稿中 108 份（53.5%）含 AI 术语，某项 ADaM 生成研究报 11 个域平均首次匹配率 85.7%；两篇 arXiv 则分别指出 agentic benchmark 普遍缺乏构念效度与统计检验、多智能体交接的界面效应在 8,000+ workflows 的预注册复现中基本不成立。判断：85.7% 不是可交付质量，多 agent 拆分也不是默认架构；验证包必须覆盖可复现、错误严重度、可追溯与人工签字。</li>
+      <li><b>CDISC 本周只有一份年度总结与一份状态核实，别把对象头当发布日。</b> 12-02 的 2026 Impact Report 给出 70+ 新成员、2,000+ 参会、32 份出版物；受控词表中文翻译公众审阅截止 12-31，页面只给截止日、没给开放日，<code>curl -sI</code> 拿到的 <code>Last-Modified: 07 Dec 2026</code> 只是对象 / CDN 头。判断：有中文 eCRF / 中文 CT 场景的团队值得在截止前用草案做一次试译对照，但排期与文档要按「状态核实」登记，不按「本周新发布」外传。</li>
+    </ol>
+  </div>
+</section>
+
+<section>
+  <h2><span class="num">②</span>制药与监管</h2>
+  <p class="section-note">5 条。FDA 一手 3 条（含 Federal Register 1 条）、NMPA 与 EMA 一手各 1 条；按 FDA 官网 / FR 刊登日判断窗口，第三方汇总表的日期差异见第 ⑧ 节。</p>
+  <div class="item">
+    <h3><span class="idx">1.1</span>FDA 定稿 ICH E6(R3) GCP：Annex 2（分散式 / 实用性试验与真实世界数据）</h3>
+    <div class="meta"><span class="pill date">2026-12-03 官网</span><span class="pill first">FDA 一手</span><span class="pill">Final · 非征求意见稿</span></div>
+    <div class="row"><span class="lab">要点</span><p>FDA 12-03 发布 <b>ICH E6(R3) Good Clinical Practice: Annex 2</b> 最终指南（Docket FDA-2024-D-5601，CDER / CBER 联合签发），定稿 2024-12-30 的草案，与 E6(R3) Principles 及 Annex 1 成套使用。Annex 2 面向<b>分散式、实用性及纳入真实世界数据（RWD）等非常规试验设计</b>，延续 E8(R1) 的 quality by design：主动把质量设计进试验与药物开发计划、识别对试验质量关键的因素、按风险比例投入资源，并强调与相关方（含患者）的适当参与。</p></div>
+    <div class="row"><span class="lab n">为何有用</span><p>分散 / 实用性试验的数据源不再只有 EDC：可穿戴设备、本地实验室、登记库、电子健康记录会改变 SDTM 域映射、访视窗与缺失口径。判断：把「数据来源清单 → 关键质量因素 → 派生规则 → Define-XML 说明」写成可审计的一条链，并在 SAP 里写明 RWD 的时间对齐、去重与来源标识规则；这是已定稿指南，不是征求意见稿。</p></div>
+    <div class="links"><span class="lbl">FDA · E6(R3) Annex 2 指南页</span><a href="https://www.fda.gov/regulatory-information/search-fda-guidance-documents/e6r3-good-clinical-practice-annex-2">https://www.fda.gov/regulatory-information/search-fda-guidance-documents/e6r3-good-clinical-practice-annex-2</a></div>
+  </div>
+  <div class="item">
+    <h3><span class="idx">1.2</span>FDA《上市后安全性报告电子递交》修订草案：12-07 刊登，明确 Not for implementation</h3>
+    <div class="meta"><span class="pill date">2026-12-07 刊登</span><span class="pill first">FDA + FR 一手</span><span class="pill second">Draft · 非生效</span></div>
+    <div class="row"><span class="lab">要点</span><p>FR 2026-24752（Docket FDA-2001-D-0067）与 FDA 指南页同日上线：修订 <b>2022 年 4 月最终指南</b>，覆盖 ICSR、ICSR 附件及部分上市后安全性报告的电子递交，为配合「某些医用气体」与「附加条件非处方药（ACNU）」两项最终规则而更新；页面明确 <b>Draft Not for implementation</b>、含非约束性建议，由 CDER / CBER 签发。第三方汇总另提到 ESG NextGen / Safety Reporting Portal 两条通道、随访报告应给出「病例当前完整认识」而非仅报增量，<b>需核实 FDA 指南原文</b>。</p></div>
+    <div class="row"><span class="lab n">为何有用</span><p>这是上市后安全性数据流，不是临床试验 SDTM，但「初次与随访报告沿用同一唯一病例识别号」「随访报告纳入既往已提交信息」这类规则，直接决定安全性数据集的版本、去重与稽查留痕。判断：按现行 2022 版执行、把本件标为草案并登记意见期节点；若做安全性数据交换的自动化，先把「增量 vs 全量」的口径写进接口规格。</p></div>
+    <div class="links"><span class="lbl">FDA · 指南页</span><a href="https://www.fda.gov/regulatory-information/search-fda-guidance-documents/providing-submissions-electronic-format-postmarketing-safety-reports">https://www.fda.gov/regulatory-information/search-fda-guidance-documents/providing-submissions-electronic-format-postmarketing-safety-reports</a>　·　<span class="lbl">Federal Register 2026-24752</span><a href="https://www.federalregister.gov/documents/2026/12/07/2026-24752/providing-submissions-in-electronic-format-postmarketing-safety-reports-revised-draft-guidance-for">https://www.federalregister.gov/documents/2026/12/07/2026-24752/providing-submissions-in-electronic-format-postmarketing-safety-reports-revised-draft-guidance-for</a></div>
+  </div>
+  <div class="item">
+    <h3><span class="idx">1.3</span>NMPA 116 号公告：ICH E2D(R1) 分两段适用（12-01 可适用 / 2027-06-01 应适用）</h3>
+    <div class="meta"><span class="pill date">2026-12-03 官网发布</span><span class="pill first">NMPA 一手</span><span class="pill">公告落款 11-30</span></div>
+    <div class="row"><span class="lab">要点</span><p>官网 12-03 发布（落款 2026-11-30）：自 <b>2026-12-01 起，药品上市许可持有人个例安全性报告相关工作可适用</b>《E2D（R1）：上市后安全数据：个例安全性报告管理和报告的定义与标准》ICH 指导原则；<b>自 2027-06-01 起应适用</b>。相关技术指导原则在药品评价中心网站查询，由其负责实施过程中的技术指导。</p></div>
+    <div class="row"><span class="lab n">为何有用</span><p>E2D(R1) 改的是「什么算可报告个例、何时起算、管理与报告的定义与标准」，会回流到 SUSAR / SAE 的接收时间戳、版本与汇总口径。判断：约半年过渡期正好用来做 AE 域 SDTM、安全性 ADaM 与 TLF 的差异评估及 SOP 更新；别把「可适用」误读成「已强制」，也别把落款日当发布日。</p></div>
+    <div class="links"><span class="lbl">NMPA 2026 年第 116 号公告</span><a href="https://www.nmpa.gov.cn/xxgk/ggtg/ypggtg/ypqtggtg/20261203113840158.html">https://www.nmpa.gov.cn/xxgk/ggtg/ypggtg/ypqtggtg/20261203113840158.html</a></div>
+  </div>
+  <div class="item">
+    <h3><span class="idx">1.4</span>EMA 公布新欧盟药品法规：审评时限 210 → 180 天，委员会精简为 CHMP 与 PRAC</h3>
+    <div class="meta"><span class="pill date">2026-12-03 发布 / 12-04 更新</span><span class="pill first">EMA 一手</span><span class="pill">框架性法规</span></div>
+    <div class="row"><span class="lab">要点</span><p>EMA 12-03 新闻（12-04 更新）欢迎 <b>Regulation (EU) 2026/2648</b> 与 <b>Directive (EU) 2026/2649</b> 公布：<b>2026-12-23 生效</b>、<b>2028 年 12 月起适用</b>。关键变化包括标准审评时限由 <b>210 天缩至 180 天</b>，原有五个委员会精简为 CHMP 与 PRAC 两个；并设「voucher」相关咨询至 2027-01-31，12-07 举行利益相关方会议。</p></div>
+    <div class="row"><span class="lab n">为何有用</span><p>审评时限缩短会把「数据库锁定 → SDTM/ADaM 定稿 → TLF → Define-XML / 审阅者指南 → 递交」的排期压缩，统计编程的并行复核与自动化回归窗口要前置。判断：生效日与适用日相隔约两年，且属欧盟法规层面框架，具体技术细则要等后续实施文件；先登记节点，不改现行模板。</p></div>
+    <div class="links"><span class="lbl">EMA · Welcomes publication of new EU pharmaceutical legislation</span><a href="https://www.ema.europa.eu/en/news/ema-welcomes-publication-new-eu-pharmaceutical-legislation">https://www.ema.europa.eu/en/news/ema-welcomes-publication-new-eu-pharmaceutical-legislation</a></div>
+  </div>
+  <div class="item">
+    <h3><span class="idx">1.5</span>FDA 加速批准 tirabrutinib 用于原发中枢神经系统淋巴瘤：单臂 ORR 68%</h3>
+    <div class="meta"><span class="pill date">2026-12-03</span><span class="pill first">FDA 一手</span><span class="pill second">单臂 ORR · 加速批准</span></div>
+    <div class="row"><span class="lab">要点</span><p>FDA 12-03 基于 PROSPECT 试验 Part A（NCT04947319，<b>47 例</b>）单臂数据加速批准 tirabrutinib 治疗原发中枢神经系统淋巴瘤（PCNSL）：独立中心评审 <b>ORR 68%（95% CI: 53, 81）</b>、<b>中位 DOR 9.3 个月（95% CI: 4.6, 14.6）</b>；审评资料含 Assessment Aid，说明书带相关警示。属加速批准，需确证性试验支持。</p></div>
+    <div class="row"><span class="lab n">为何有用</span><p>这是一份可核查的「单臂 + ORR + DOR + 置信区间」加速批准一手记录，适合拿来对照自己项目的疗效分析集、缓解评估窗与 DOR 起算规则（是否从首次缓解起算、进展 / 死亡如何截尾）。判断：把 IRC 与研究者评估的差异、随访截断日、缺失评估的处理写进 SAP 与 TLF 脚注，别只输出一个百分比。</p></div>
+    <div class="links"><span class="lbl">FDA · Accelerated approval tirabrutinib for PCNSL</span><a href="https://www.fda.gov/drugs/cancer-approvals/fda-grants-accelerated-approval-tirabrutinib-primary-central-nervous-system-lymphoma">https://www.fda.gov/drugs/cancer-approvals/fda-grants-accelerated-approval-tirabrutinib-primary-central-nervous-system-lymphoma</a></div>
+  </div>
+</section>
+<section>
+  <h2><span class="num">③</span>临床研究与统计方法</h2>
+  <p class="section-note">4 条。CDE 一手 1 条（合并三份通告）、arXiv 预印本 3 条；UTC 提交时刻按北京时间双标，跨日条目以北京时间判断窗口归属。</p>
+  <div class="item">
+    <h3><span class="idx">2.1</span>CDE 12 月首周连发三份临床试验技术指导原则（第 59 / 60 / 63 号），均已施行</h3>
+    <div class="meta"><span class="pill date">官网 12-03 / 12-07</span><span class="pill first">CDE 一手</span><span class="pill">落款 12-01 / 12-03</span></div>
+    <div class="row"><span class="lab">要点</span><p>三份通告均「自发布之日起施行」：<b>第 59 号《脑胶质瘤治疗药物研发临床试验设计技术指导原则》</b>（页面发布日期 20261203，落款 12-01）、<b>第 60 号《真实世界证据支持已上市药品扩展儿童适应症的沟通交流技术指导原则（试行）》</b>（20261203，落款 12-01）、<b>第 63 号《慢性乙型肝炎肝纤维化治疗药物临床试验技术指导原则》</b>（页面发布日期 <b>20261207</b>，落款 12-03，附 PDF）。第 63 号另有腾讯新闻 12-07「刚刚！CDE 发布」转载，<b>转载日不是发布日</b>，此处按 CDE 官网标注。</p></div>
+    <div class="row"><span class="lab n">为何有用</span><p>三份都是已生效、非征求意见稿的设计类指导原则，直接影响终点定义、分析集与估计目标：儿童适应症外推需要把成人数据与儿童 RWE 的桥接、目标试验仿真与敏感性分析写进分析说明书，并落实为 SDTM/ADaM 的来源标识与 Define-XML 说明；脑胶质瘤与乙肝肝纤维化的终点、评估窗同样要先固化再写派生程序。判断：先做三份 PDF 与现行模板的差异对照，再排编程与验证工作量。</p></div>
+    <div class="links"><span class="lbl">CDE 第 59 号 · 脑胶质瘤</span><a href="https://www.cde.org.cn/main/news/viewInfoCommon/a287929d563b344d05baf38219fdc0c6">https://www.cde.org.cn/main/news/viewInfoCommon/a287929d563b344d05baf38219fdc0c6</a>　·　<span class="lbl">CDE 第 60 号 · 儿童适应症 RWE</span><a href="https://www.cde.org.cn/main/news/viewInfoCommon/690a0b211cacaa14636c6ed377aa5db0">https://www.cde.org.cn/main/news/viewInfoCommon/690a0b211cacaa14636c6ed377aa5db0</a>　·　<span class="lbl">CDE 第 63 号 · 乙肝肝纤维化</span><a href="https://www.cde.org.cn/main/news/viewInfoCommon/2ac84aac943ac7ad2b106c4b13d29696">https://www.cde.org.cn/main/news/viewInfoCommon/2ac84aac943ac7ad2b106c4b13d29696</a>　·　<span class="lbl">第 63 号附件 PDF</span><a href="https://www.cde.org.cn/main/att/download/61785b737ab03fd40dcd58af2170ab45">https://www.cde.org.cn/main/att/download/61785b737ab03fd40dcd58af2170ab45</a></div>
+  </div>
+  <div class="item">
+    <h3><span class="idx">2.2</span>时变非依从下的生存结局 estimand：always-complier 平均处理效应与工具变量隐马尔可夫模型</h3>
+    <div class="meta"><span class="pill date">12-01 12:14 CST / 04:14 UTC</span><span class="pill second">预印本</span><span class="pill">stat.ME</span></div>
+    <div class="row"><span class="lab">要点</span><p>arXiv:2612.00904（Wang / Chan / Gao，stat.ME）。ITT 度量的是「被分配」而非「实际接受治疗」的效应；点治疗场景下常用 CACE（依从者平均处理效应）作 estimand。本文在<b>单侧非依从 + 生存结局 + 时变依从</b>下定义「always-complier average treatment effect」——即「在两种分配下每次访视都会依从」的潜在子群的 per-protocol 效应；用<b>工具变量隐马尔可夫模型</b>刻画依从轨迹与当前状态事件风险，给出非参数可识别性，提出矩估计 / 参数似然估计及面向 case-cohort 与巢式病例对照抽样的 IPW 扩展；用 Partners PrEP 与 iPrEx 两项 HIV 预防研究示例。</p></div>
+    <div class="row"><span class="lab n">为何有用</span><p>这是把「estimand 与依从性」落到可估计模型的一手方法学材料。临床编程侧的现实含义是：依从性不是一条基线标记，而是随访视变化的时间序列；若要做 per-protocol / 依从者敏感性分析，必须先固化访视级依从状态、潜在子群定义与截尾规则，并保证从原始依从记录到 ADaM 的谱系可审计。属未经同行评议预印本，不能当监管口径。</p></div>
+    <div class="links"><span class="lbl">arXiv:2612.00904</span><a href="https://arxiv.org/abs/2612.00904">https://arxiv.org/abs/2612.00904</a></div>
+  </div>
+  <div class="item">
+    <h3><span class="idx">2.3</span>Basket trial 中的信息借力：Simon 两阶段设计 × Benjamini-Hochberg</h3>
+    <div class="meta"><span class="pill date">12-01 23:49 CST / 15:49 UTC</span><span class="pill second">预印本</span><span class="pill">多重性</span></div>
+    <div class="row"><span class="lab">要点</span><p>arXiv:2612.02090（Azriel / Rinott / Posch，stat.ME / stat.AP）。basket trial 在「多个适应症共享生物学特征」下常期待疗效同向，因而产生跨篮借力需求；作者把 Simon 两阶段最优设计推广到<b>多个相关臂</b>，比较多种两阶段多重检验程序，说明 <b>Simon + Benjamini-Hochberg（BH）</b> 能在保持预设显著性水平与检验效能的同时实现「强证据臂多时，边缘臂更易被判阳性」的借力。文中指出既有借力多靠层次贝叶斯模型先验设定臂间相关、计算复杂且小样本依赖先验；该频率学派方案对小样本 basket trial 更实用。</p></div>
+    <div class="row"><span class="lab n">为何有用</span><p>多重性不只是「要不要 Bonferroni」：BH 属 FDR 控制，与家族错误率控制适用场景不同；basket / 平台试验的假设族、层级与 α 传递必须先在 SAP 定死，再用同一份模拟种子复现操作特征。判断：若项目用 Bayesian borrowing，可把这篇当频率学派对照做敏感性分析；属预印本，不是监管口径。</p></div>
+    <div class="links"><span class="lbl">arXiv:2612.02090</span><a href="https://arxiv.org/abs/2612.02090">https://arxiv.org/abs/2612.02090</a></div>
+  </div>
+  <div class="item">
+    <h3><span class="idx">2.4</span>处理变量本身缺失时的 CATE 估计：贝叶斯填补 + BART，附公开代码</h3>
+    <div class="meta"><span class="pill date">12-03 03:34 CST / 12-02 19:34 UTC</span><span class="pill second">预印本 · 有代码</span><span class="pill">stat.ME / stat.CO</span></div>
+    <div class="row"><span class="lab">要点</span><p>arXiv:2612.04553（Lim &amp; Reiter，28 页 6 图）。观察性研究中<b>处理变量本身可能缺失</b>，会干扰按协变量组合定义的亚组效应估计。模型把贝叶斯加性回归树（BART）结局面、probit 倾向得分模型与缺失协变量模型合并；Gibbs 抽样的可信区间同时反映观测与缺失数据的不确定性，也可生成完整数据集供多重填补。重复抽样模拟显示优于若干现成做法，用 NLSY 数据示例，<b>附公开代码仓库</b>。</p></div>
+    <div class="row"><span class="lab n">为何有用</span><p>临床试验里「处理缺失」看似不常见，但 RWE / 外部对照、跨库拼接与剂量 / 暴露组判定里确实会发生，且比结局缺失更难处理。判断：分析说明书要区分「治疗 / 暴露缺失」与「协变量缺失」两类机制，不能一律 complete-case 或一律填一个固定类别；有代码可复现，适合先做方法对照，不用于递交主分析。</p></div>
+    <div class="links"><span class="lbl">arXiv:2612.04553</span><a href="https://arxiv.org/abs/2612.04553">https://arxiv.org/abs/2612.04553</a>　·　<span class="lbl">GitHub · joshlim789/bopt</span><a href="https://github.com/joshlim789/bopt">https://github.com/joshlim789/bopt</a></div>
+  </div>
+</section>
+<section>
+  <h2><span class="num">④</span>统计编程</h2>
+  <p class="section-note">4 条，全部由 CRAN 一手包页面核实版本号与 Published 日期。CRAN by-date 显示本周窗口（12-01—12-07）共 411 个新 / 更新包，按临床相关性关键词初筛后逐条取舍；两处源码与 Windows 二进制版本不一致已标出。</p>
+  <div class="item">
+    <h3><span class="idx">3.1</span>trtswitch 0.2.9：treatment switching 六类调整方法与 6 篇可运行 vignette</h3>
+    <div class="meta"><span class="pill date">2026-12-02</span><span class="pill first">CRAN 一手</span><span class="pill">GPL-2 | GPL-3</span></div>
+    <div class="row"><span class="lab">要点</span><p>CRAN 0.2.9（作者 Kaifeng Lu，Rcpp / C++17）。实现随机临床试验中 treatment switching 的六类调整方法：<b>RPSFTM、IPE、IPCW、MSM、TSEsimp、TSEgest</b>（含 g-estimation 的改进两阶段法），配 6 篇 vignette（IPCW / IPE / MSM / RPSFTM / TSEgest / TSEsimp），每篇给出 R 源码；另有 NEWS 与参考手册。</p></div>
+    <div class="row"><span class="lab n">为何有用</span><p>交叉 / 换组是肿瘤试验 OS 敏感性分析的常见题，SAS 侧通常手写 RPSFTM / IPCW 宏。判断：可用这六个 vignette 的输出做独立双重编程的对照实现（同一 ADaM 输入、同一切换定义、同一截尾规则），但别把 R 输出直接当递交结果；升级前固定版本并核对 Windows 二进制版本一致。</p></div>
+    <div class="links"><span class="lbl">CRAN · trtswitch</span><a href="https://cran.r-project.org/web/packages/trtswitch/index.html">https://cran.r-project.org/web/packages/trtswitch/index.html</a></div>
+  </div>
+  <div class="item">
+    <h3><span class="idx">3.2</span>wintime 1.0.2：有序复合终点的 12 种 win time 方法</h3>
+    <div class="meta"><span class="pill date">2026-12-02</span><span class="pill first">CRAN 一手</span><span class="pill">MIT</span></div>
+    <div class="row"><span class="lab">要点</span><p>CRAN 1.0.2（作者 James Troendle 等，NIH；MIT）。实现有序复合终点的多种「win time」方法：<code>ewt / ewtr / rmt / ewtp / rewtp / ewtpr / rewtpr / max / wtr / rwtr / pwt / rpwt</code>，输入事件时间、事件指示与治疗臂指示，支持观测数据与重抽样数据上的计算；方法依据 Troendle et al. (2024), <i>Statistics in Medicine</i>, doi:10.1002/sim.10045，附 introduction vignette 与 R 代码。</p></div>
+    <div class="row"><span class="lab n">为何有用</span><p>层次复合终点（HCE）/ win ratio 类分析越来越多进入心血管与肿瘤 TLF；这类方法对「先比较哪个组分、事件时间如何排序、平局与删失怎么处理」极敏感。判断：把组分优先级、平局规则与重抽样种子写进分析说明书，并用 vignette 做 SAS 实现的对照；别只报一个 win ratio 数值。</p></div>
+    <div class="links"><span class="lbl">CRAN · wintime</span><a href="https://cran.r-project.org/web/packages/wintime/index.html">https://cran.r-project.org/web/packages/wintime/index.html</a></div>
+  </div>
+  <div class="item">
+    <h3><span class="idx">3.3</span>smcfcs 2.1.0：让填补模型与实质分析模型相容（Windows 二进制仍 2.0.3）</h3>
+    <div class="meta"><span class="pill date">2026-12-04</span><span class="pill first">CRAN 一手</span><span class="pill second">源码 2.1.0 / Win 2.0.3</span></div>
+    <div class="row"><span class="lab">要点</span><p>CRAN 2.1.0（GPL-3，Jonathan Bartlett / Ruth Keogh 等；MissingData Task View）。实现 <b>Substantive Model Compatible Fully Conditional Specification</b>：在 FCS / chained equations 多重填补框架上，让缺失协变量的填补模型与用户指定的实质分析模型相容，缓解二者不兼容带来的偏倚；依赖 survival / VGAM，配 coarsening、测量误差与 smcfcs 三篇 vignette。CRAN 页面显示<b>源码 2.1.0、Windows r-release 二进制仍为 2.0.3</b>。</p></div>
+    <div class="row"><span class="lab n">为何有用</span><p>多重填补在临床项目里常作为缺失数据敏感性分析，SMC-FCS 的价值正是把「填补模型是否与最终模型（含交互、非线性、生存结局）一致」变成可控项。判断：做 R 与 SAS（MI / MIANALYZE）双实现对照时，先固定包与二进制版本、同一 seed、同一填补数，再比 Rubin 合并结果；Windows 二进制滞后要写进环境清单。</p></div>
+    <div class="links"><span class="lbl">CRAN · smcfcs</span><a href="https://cran.r-project.org/web/packages/smcfcs/index.html">https://cran.r-project.org/web/packages/smcfcs/index.html</a></div>
+  </div>
+  <div class="item">
+    <h3><span class="idx">3.4</span>missr 2.2.0（运行当日新包）：检验 MCAR / MAR / MNAR，并明写「无法仅凭数据区分」</h3>
+    <div class="meta"><span class="pill date">2026-12-07</span><span class="pill first">CRAN 一手</span><span class="pill second">源码 2.2.0 / Win 1.0.1</span></div>
+    <div class="row"><span class="lab">要点</span><p>CRAN 2.2.0（MIT，作者 Noah W. T. Hellen）。用 Little's test 检验 <b>MCAR</b>；并在明确写出假设的前提下做 MAR / MNAR 检验（logistic 缺失模型的 score test，Wang / Lu / Liu 2023, <i>Biometrics</i>；可选用户指定工具变量，Breunig 2019）。单个函数同时输出两项检查并报告数据与哪种机制最一致；页面明确写出 <b>MAR 与 MNAR 无法仅凭数据区分</b>。附已知缺失机制的基准数据集、README 与 NEWS。<b>源码 2.2.0、Windows r-release 二进制仍 1.0.1、macOS 2.1.0</b>。</p></div>
+    <div class="row"><span class="lab n">为何有用</span><p>「先检验 MCAR 再决定用不用多重填补」是常见但不严谨的动作，这个包把假设与局限写在页面上，反而适合做培训与 SOP 反例。判断：缺失机制假设应由方案 / SAP 与临床理由决定，检验只能作为诊断；若用于项目，必须固定版本并注明二进制滞后，不能让「检验通过」替代敏感性分析。</p></div>
+    <div class="links"><span class="lbl">CRAN · missr</span><a href="https://cran.r-project.org/web/packages/missr/index.html">https://cran.r-project.org/web/packages/missr/index.html</a></div>
+  </div>
+</section>
+<section>
+  <h2><span class="num">⑤</span>CDISC</h2>
+  <p class="section-note">2 条。CDISC 官网本周无新增标准发布；一条为年度总结，一条为仍开放的公开评审状态核实（页面未给开放日，不称为「本周新发布」）。</p>
+  <div class="item">
+    <h3><span class="idx">4.1</span>CDISC 发布 2026 Impact Report：70+ 新成员、32 份出版物、TMF V1 与 360i Phase 2</h3>
+    <div class="meta"><span class="pill date">2026-12-02</span><span class="pill first">CDISC 一手</span><span class="pill second">年度总结 · 非标准文件</span></div>
+    <div class="row"><span class="lab">要点</span><p>12-02 官网发布年度总结（主题「The Future Is Connected」）：新增 <b>70+ 家成员组织</b>、全球活动累计 <b>2,000+ 参会</b>、TechniCon <b>1,000+ 注册</b>、全年 <b>32 份出版物</b>；点名三项年内工作：<b>TMF Standard Model V1 进入社区评审</b>、<b>360i 第二阶段启动</b>、三支患者参与合作视频。全文为回顾与致谢，未公布新标准版本或发布时间表。</p></div>
+    <div class="row"><span class="lab n">为何有用</span><p>这条本身不是规范文件，价值在于给出标准方向信号：TMF 标准模型与 360i 都牵动文档元数据、追溯与数据交换。判断：可作为排期背景登记，别把「32 份出版物」或「V1 进入评审」读成新版标准已发布；具体版本仍以 CDISC 标准页与公开评审页为准。</p></div>
+    <div class="links"><span class="lbl">CDISC · 2026 Impact Report</span><a href="https://www.cdisc.org/news/2026-cdisc-impact-report">https://www.cdisc.org/news/2026-cdisc-impact-report</a></div>
+  </div>
+  <div class="item">
+    <h3><span class="idx">4.2</span>受控词表中文翻译进入公众审阅：SDTM / SDTMIG-MD / SENDIG v3.1.1 草案，12-31 截止</h3>
+    <div class="meta"><span class="pill date">评审截止 2026-12-31</span><span class="pill first">CDISC 一手</span><span class="pill second">状态核实 · 非本周新发布</span></div>
+    <div class="row"><span class="lab">要点</span><p>C3C（中国 CDISC 协调委员会）公布三份 CT 中文翻译草案进入公众审阅：<b>SDTM（版本日期 2025-09-26）、SDTMIG-MD（2026-09）、SENDIG v3.1.1（2026-09）</b>；流程为「<b>AI 初译 → 志愿者交叉互审 → 组长一致性核查 → 领域专家终审</b>」，草案在 CDISC Wiki 查看，意见截止 <b>2026-12-31</b>。<b>页面只给截止日，未给开放 / 上线日</b>；上期「下期关注点」已登记该节点，本期补的是流程与覆盖版本细节。</p></div>
+    <div class="row"><span class="lab n">为何有用</span><p>中文 eCRF、中文术语映射与国内递交资料常遇到「CT 英文值 → 中文显示值」的一致性核对。判断：可在截止前用草案做一次术语映射差异比对，但要标明是<b>审阅草案</b>、不是生效 CT；AI 初译 + 人工终审的流程本身也说明机器翻译结果必须有领域专家签字，不能直接进 Define-XML 或 TLF 显示值。</p></div>
+    <div class="links"><span class="lbl">CDISC · Chinese Translations of Controlled Terminology</span><a href="https://www.cdisc.org/public-review/chinese-translations-controlled-terminology">https://www.cdisc.org/public-review/chinese-translations-controlled-terminology</a></div>
+  </div>
+</section>
+<section>
+  <h2><span class="num">⑥</span>AI</h2>
+  <p class="section-note">3 条，均有可核查出处或公开材料；厂商 / 会议分析文章与预印本性质逐条标注。剔除纯营销稿、同质重复与仅见二手转述的内容。</p>
+  <div class="item">
+    <h3><span class="idx">5.1</span>Cytel 解析 PHUSE EU Connect 2026：53.5% 投稿含 AI 术语，ADaM 生成首次匹配率 85.7%</h3>
+    <div class="meta"><span class="pill date">2026-12-02</span><span class="pill second">厂商分析文章</span><span class="pill">会议投稿统计 · 非同行评议</span></div>
+    <div class="row"><span class="lab">要点</span><p>Cytel 三位统计编程 / AI 负责人 12-02 发文：分析 PHUSE EU Connect 2026（Glasgow）<b>17 个 stream、203 份投稿</b>，<b>202 份可读</b>稿中 <b>108 份（53.5%）</b>含明确 AI 术语；临床编程集中在 SDTM 映射、ADaM 生成、TLF 编程与自动 QC，治理与验证议题常与编程同时出现。文中引用某项 ADaM 生成研究：11 个 ADaM 域平均首次匹配率 <b>85.7%</b>。作者强调标准化 benchmark 与验证（可复现性、错误严重度、可追溯性、计算成本、产出已验证交付物的总工作量）、风险导向的人工监督，并明确「<b>不是每个任务都需要 LLM</b>」，确定性方法负责可预测执行、可复现与验证。<b>方法学注明：AI 计数来自自动术语筛选，主题可重叠，提及技术不等于实验使用或部署；图 3 是把多项研究拼在一起的概念流程，并非已验证的端到端系统。</b></p></div>
+    <div class="row"><span class="lab n">为何有用</span><p>这是本期最接近「AI 进入 SDTM/ADaM/TLF 日常」的可核查材料，85.7% 也给了量级。判断：把「首次匹配率」翻译成「仍需人工修正的比例 + 修正成本 + 错误严重度分级」再谈收益；多 agent / RAG / MCP 的架构图可作参考，但按作者自己的限定，不能当已验证的交付链。属厂商文章、自动术语筛选口径，非第三方核实。</p></div>
+    <div class="links"><span class="lbl">Cytel · From Coding Assistants to Agentic AI</span><a href="https://cytel.com/perspectives/from-coding-assistants-to-agentic-ai-key-trends-at-phuse-eu-connect-2026">https://cytel.com/perspectives/from-coding-assistants-to-agentic-ai-key-trends-at-phuse-eu-connect-2026</a></div>
+  </div>
+  <div class="item">
+    <h3><span class="idx">5.2</span>Agentic benchmark 怎么建：构念效度、脆弱 verifier 与 Five-Stage Blueprint</h3>
+    <div class="meta"><span class="pill date">12-03 v1 / 12-04 v2</span><span class="pill second">预印本</span><span class="pill">cs.AI</span></div>
+    <div class="row"><span class="lab">要点</span><p>arXiv:2612.05127（Vrdoljak 等 7 人，cs.AI；v1 12-03 07:11 UTC、v2 12-04 15:05 UTC）。指出被广泛使用的 agent benchmark 普遍存在<b>构念效度 / 任务效度 / 结果效度</b>缺陷：脆弱或不完整的 verifier、可被利用的执行 harness、数据污染、缺少统计检验。主张四点：任务要有真实业务 / 工业价值、由领域专家撰写或规定规格、落在前沿难度带、输出诊断信息而非只有一个均值。细拆两个工程瓶颈：有状态 RL 执行环境（工具有效性、状态隔离、时间不变性权衡、安全加固）与 agentic rubric 设计（提出四轴分类法：Evaluation Surface / Verification Mechanism / Scoring Semantics / Criterion Origin，配公平性规则、人类裁判试点验证与对照提交质检）；最后收口为 <b>Five-Stage Agentic Benchmark Blueprint</b>，示例为 ExpertCrowd-SWE 与 Top-MC。</p></div>
+    <div class="row"><span class="lab n">为何有用</span><p>如果团队要评估「AI 生成 ADaM / TLF 能不能用」，这就是一份反炒作清单：先定义要测的构念（是统计正确性还是代码可运行）、verifier 能否判出错误严重度、测试题是否泄漏进训练数据、结果有没有统计检验与置信区间，而不是只报一个通过率。判断：把「诊断性输出 + 错误严重度 + 独立复核」写进内部评测规范；属预印本，非 GxP 规范。</p></div>
+    <div class="links"><span class="lbl">arXiv:2612.05127</span><a href="https://arxiv.org/abs/2612.05127">https://arxiv.org/abs/2612.05127</a></div>
+  </div>
+  <div class="item">
+    <h3><span class="idx">5.3</span>多智能体交接的预注册复现：8,000+ workflows 下界面效应基本不成立，单上下文最省</h3>
+    <div class="meta"><span class="pill date">12-03 02:13 CST / 12-02 18:13 UTC</span><span class="pill second">预印本</span><span class="pill">精确计分 · 无 LLM 裁判</span></div>
+    <div class="row"><span class="lab">要点</span><p>arXiv:2612.04274（Chen 等，cs.AI / cs.CL / cs.MA，50 页 34 表）。测试「一周延迟可以、包装变更可以，但不能两者同时」这类组合约束在多智能体拆分后是否被破坏：<b>7 层预注册（hash 冻结）、8,000+ workflows、9 个模型、精确计分不用 LLM 裁判</b>；变量为子智能体看完整请求还是摘要、返回摘要还是结构化记录、合并时是否重读请求。结果：<b>没有一种界面效应跨任务集成立</b>；合并时重读请求只在原始任务集上对 Qwen3-8B 有 +5.6 分（Holm p = 0.028），在新任务集上 +2.4（p = 0.44）；可见性与交接形式在三套任务集间异质性 <b>I² = 86% / 87%</b>。两个早期「效应」来自工具本身（空摘要、编排器自己答题而不派发）。在 5 个新模型上的复现加等价检验：各界面差异均落在 ±10 分内，仅 GLM-4.7-Flash 在输出触长度上限处不同。<b>单个智能体读完整请求对每个模型都是最便宜的设计</b>，质量与成本从不被支配；用 GPT-6.1 时成本不到任一并行设计的五分之一。</p></div>
+    <div class="row"><span class="lab n">为何有用</span><p>对「把 SDTM → ADaM → TLF 拆给多个 agent 并行」的直接反证：拆分带来的上下文丢失与成本，可能不比一个带完整规格的单一上下文更好。判断：内部试点应先做单上下文基线，再在多套任务集上验证交接设计，并把等价检验与成本一起报；预注册 + hash 冻结 + 精确计分这套做法本身值得借来做 AI 输出验证方案。属预印本。</p></div>
+    <div class="links"><span class="lbl">arXiv:2612.04274</span><a href="https://arxiv.org/abs/2612.04274">https://arxiv.org/abs/2612.04274</a></div>
+  </div>
+</section>
+<section>
+  <h2><span class="num">⑦</span>跨期补录</h2>
+  <p class="section-note">补检区间 = 上一期页头检索截止 2026-12-02 10:45 CST → 本期窗口起点 2026-12-01 00:00 CST。终点早于起点，为空区间。</p>
+  <div class="empty">本期无跨期补录。两期窗口重叠 2026-12-01 00:00 — 12-02 10:45 CST，重叠部分由 <code>_seen_links.json</code> 去重；上期截止之后至当日结束、以及 12-03—12-06 的内容均已包含在本期常规窗口内，无空档。</div>
+</section>
+<section>
+  <h2><span class="num">⑧</span>口径与存疑</h2>
+  <p class="section-note">写明哪些是媒体转述、哪些说法未获一手来源确认、哪些条目被剔除及理由。</p>
+  <div class="caveat"><ul>
+      <li><b>检索截止与当日覆盖范围。</b> 本期检索截止 <b>2026-12-07 23:26 CST</b>，只覆盖到该时刻，不是全天。自动化 rrule 仍为周一 10:00，但本期实际触发约 <b>23:17 CST</b>（非 10:00 档），<b>原因未核实</b>，页头已如实写明。运行当日增量补检范围为 12-07 00:00 — 23:26 CST，用宿主 d1 时效性与中英文关键词跑了监管 / CDISC / 统计编程 / 公众号方向：命中 CDE 第 63 号（官网发布 20261207，已收录 2.1）、腾讯新闻「刚刚！CDE 发布」转载（非一手）、CRAN <code>missr</code> 2.2.0（12-07，已收录 3.4）、公众号「临研招聘汇总 12 月第 1 期」（页面时间戳 12-07 09:30，招聘信息、非技术 / 监管 / 标准新增，<b>剔除</b>）、石药与众生药业的港交所 / 巨潮公告（企业公告，非五主题新增，<b>剔除</b>）。检索时刻之后发布的内容留给下一期补录。</li>
+      <li><b>跨期补检区间为空，本期无跨期补录。</b> 上一期页头检索截止为 <b>2026-12-02 10:45 CST</b>，本期 7 天窗口起点为 <b>2026-12-01 00:00 CST</b>；区间终点早于起点，按规则为空区间。两期窗口重叠 <b>12-01 00:00 — 12-02 10:45 CST</b>，重叠部分靠 <code>_seen_links.json</code> 去重（本期启动时 108 条），不重复计入；本期截止之后到当天结束、以及 12-03—12-06 的内容均落在本期常规窗口内，不会漏。</li>
+      <li><b>时区与日期口径。</b> arXiv 提交时刻为 UTC，正文按 UTC+8 换算并双标：2612.00904 = 12-01 12:14 CST、2612.02090 = 12-01 23:49 CST、2612.04553 = 12-02 19:34 UTC → <b>12-03 03:34 CST</b>、2612.04274 = 12-02 18:13 UTC → <b>12-03 02:13 CST</b>、2612.05127 v1/v2 = 12-03 15:11 / 12-04 23:05 CST；跨日条目按北京时间判断归属，不因来源标上一天而剔除。FDA / FR 日期为美东工作日；NMPA 116 号（官网 12-03 / 落款 11-30 / 适用起点 12-01）、CDE 59 / 60 号（官网 12-03 / 落款 12-01）、CDE 63 号（官网 12-07 / 落款 12-03）均<b>以官网发布日期</b>判断窗口归属，落款另标。</li>
+      <li><b>两处 FDA 日期在二手梳理中不一致。</b> FDA 官网「Newly Added Guidance Documents」与 FR API（2026-24752，<code>publication_date 2026-12-07</code>）给出 E6(R3) Annex 2 Final = <b>12-03</b>、上市后安全性报告修订草案 = <b>12-07</b>；第三方汇总表（Pharmavibes，页面标注 12-02 更新）把两者写成 12-02 与 12-04，差 1—3 天。本报告以 FDA 官网 / FR 为准，第三方仅作线索，不据此判断窗口归属。</li>
+      <li><b>CDISC 中文 CT 页面的日期误读。</b> 网页抓取把「Comments Due By <b>31 December 2026</b>」呈现为「发布时间」，实际那是<b>意见截止日</b>；<code>curl -sI</code> 得到的 <code>Last-Modified: Mon, 07 Dec 2026 13:10:10 GMT</code> 只是对象 / CDN 头，<b>不是官方公告发布日</b>，页面也未给开放日。故 4.2 标为「状态核实 · 非本周新发布」。同理，TMF Implementation Guide 社区评审页只给截止 2027-01-08，其草案 PDF 路径含 <code>/2026-11/</code>，判断非本周新发布，本期不单列条目、只登记下期关注点。</li>
+      <li><b>媒体转述、厂商稿与自报数字。</b> 5.1 为<b>厂商分析文章</b>，108 / 53.5% / 85.7% 均来自 Cytel 对会议投稿的自动术语筛选与单篇研究转述，<b>非第三方核实</b>；文中已自行注明主题可重叠、技术提及不等于部署。1.2 中 ESG NextGen / Safety Reporting Portal、随访报告「完整病例认识」等细节取自第三方汇总，<b>需核实 FDA 指南原文</b>；腾讯新闻 12-07 的 CDE 转载、凤凰网等转载均不取代官网发布日。本期无企业自报效率数字条目（太美 iSP 同质稿已剔除，见下）。</li>
+      <li><b>预印本与状态核实。</b> 2.2、2.3、2.4、5.2、5.3 均为未经同行评议的 arXiv 预印本；1.2 为草案且明示 Not for implementation；4.2 为公开评审状态核实。1.4 的「生效 2026-12-23 / 适用 2028-12」为法规框架日期，<b>不等于本周可执行的技术要求</b>。以上均不能当监管口径或已生效规范。</li>
+      <li><b>公众号固定检索轮的结果。</b> 本期按 PHUSE / CDISC / PharmaSUG / CDE / 药审云课堂 / 临床统计编程 / 受控词表中文翻译等中文关键词，跑了多轮宿主时效性检索（d7 / d3 / d1）与 <code>site:mp.weixin.qq.com</code> 限定检索，覆盖会议通知、回顾稿、资料上线与技术实践长文。按既往实测，<code>anysearch</code> 的 <code>type=wechatmp</code> 垂直域会静默降级为无关通用结果，<b>本期未使用</b>，公众号检索由宿主承担。命中内容多为招聘汇总、转载、厂商稿、SEO 指南与会议落地页；12-05 中文长文《真实世界证据支持药品批准与适应症扩展的实施指南》（页面时间戳 01:54）属对 <i>Clinical Pharmacology &amp; Therapeutics</i> 指南性综述的<b>中文解读、非监管原文</b>，按「宁缺毋滥」<b>剔除</b>，如需引用须回查原文。故本期不列公众号条目。</li>
+      <li><b>垂直域降级与检索路径。</b> <code>anysearch-client</code> 路径 B CLI 可用，检索前已先运行 <code>get_sub_domains</code> 查证 <code>finance</code> / <code>health</code> / <code>academic</code> / <code>code</code> / <code>social_media</code> 的合法子域与必填参数，并跑 <code>batch_search</code> 并行；但本次通用批量检索首条即返回 2023 年旧文，<code>academic.paper</code> / <code>code.doc</code> 多为窗口外背景，<code>finance.news</code> / <code>code.doc</code> / <code>social_media</code> 的既往实测限制（无关财经快讯、无发布日期、旧帖）仍在。故定稿<b>不依赖垂直域结果</b>，改以宿主时效性检索 + 一手官网、Federal Register API、CRAN by-date、arXiv abs、GitHub Releases API 逐条交叉核验。CLI 只负责检索与正文提取，摘要、取舍与判断由编者完成。</li>
+      <li><b>剔除清单（不凑数、不把旧闻当新闻）。</b> 太美医疗 iSP 官网 12-01 页与上期 5.2（11-30 厂商发布 + 凤凰网转载）为同一产品的<b>同质重复</b>，剔除；TrialAgentBench（arXiv:2611.30916，11-23 提交）与 VITAL GxP 解读（基于 11-17 arXiv）落在本期窗口之前，剔除；<code>pharmaverse/admiral</code> 在 12-01—12-07 无 release（GitHub Releases API 核实，最新 v1.5.0 为 2026-06-12），不计；<code>pharmaversesdtm</code> 1.6.0 上期 4.2 已收录、在去重清单中，跳过；CRAN by-date 本周 411 个包中另筛出 <code>landmaRk</code> / <code>BSET</code> / <code>estimatr</code> / <code>hce</code> / <code>presize</code> / <code>JointAI</code> / <code>LAGOtrials</code> / <code>DTEBOP2</code> / <code>miceadds</code> / <code>miceFast</code> 等，按相关性与去重只选 4 条；Gazyva SLE、Ozempic 口服 25 mg 等企业稿 / 媒体转述未核到 FDA 一手批准页，不计；SAS / HPE 12-03 合作新闻稿非版本更新，不计。CDE 官网三个页面 <code>curl</code> 返回 202（反爬 / 中间状态），但正文可由网页读取工具取得，不作为链接失败。</li>
+      <li><b>事实与推测分离。</b> 所有「一句话要点」中的数字、日期、版本号均可回溯到所列一手或注明性质的来源；所有「为什么对 SAS 临床统计编程有用」与 ① 节 TL;DR 均为编者判断与建议，不是原文结论。本报告不含个股买卖或投资操作建议；网页公开，正文不含内部信息、凭据或非公开内容。</li>
+    </ul></div>
+</section>
+<section>
+  <h2><span class="num">⑨</span>下期关注点</h2>
+  <p class="section-note">优先列未来 1—2 周内有明确依据的节点；超出该窗口但已确定日期的长周期节点另列并注明。目标日期一律标注「目标，非承诺」。</p>
+  <table class="watch"><thead><tr><th>时间</th><th>节点</th><th>依据与性质</th></tr></thead><tbody>
+    <tr><td>2026-12-12</td><td>CDISC SDTMIG v4.0 扩展范围（CC/RS 域）公开评审截止</td><td>CDISC 官网公开评审页，一手；上期 4.1 已收录，本清单已在去重清单中，按期登记待办。</td></tr>
+    <tr><td>2026-12-18</td><td>CDISC ADaM &amp; ADaMIG v3.0 发布目标窗口结束（12-01—12-18）</td><td>CDISC 官方时间线，一手；页面明示<b>日期为目标、非承诺</b>，不是确定发布日。</td></tr>
+    <tr><td>2026-12-18</td><td>CMDE 单组目标值设计应用要求征求意见截止</td><td>CMDE 官网通知，一手；征求意见稿，上期跨期补录 C2 已登记。</td></tr>
+    <tr><td>2026-12-23</td><td>Regulation (EU) 2026/2648 / Directive (EU) 2026/2649 生效</td><td>EMA 12-03 新闻，一手；<b>生效 ≠ 适用</b>，适用期为 2028 年 12 月，本期 1.4 已登记。</td></tr>
+    <tr><td>2026-12-28</td><td>FDA 个体化基因编辑 BLA 草案意见截止（FR 2026-24021）</td><td>Federal Register 正文 DATES，一手；页面元数据仍显示原截止 10-28，勿误读。</td></tr>
+    <tr><td>2026-12-31</td><td>CDISC 受控词表中文翻译公众审阅截止</td><td>CDISC 官网，一手；本期 4.2 已作状态核实，页面未给开放日。</td></tr>
+    <tr><td>2027-01-08</td><td>CDISC TMF Implementation Guide v1.0 草案社区评审截止</td><td>CDISC 官网，一手；草案 PDF 路径含 2026-11，非本周新发布；重点看实质性缺口而非文字润色。</td></tr>
+    <tr><td>2027-01-19</td><td>FDA 11-20 产品特异性指南（PSG）草案评论截止（FR 2026-23692）</td><td>Federal Register，一手；前期已登记。</td></tr>
+    <tr><td>2027-01-31</td><td>EMA 新药品法规 voucher 相关咨询截止</td><td>EMA 12-03 新闻，一手；与 1.4 同一份法规新闻，属配套咨询节点。</td></tr>
+    <tr><td>2027-06-01</td><td>NMPA ICH E2D(R1)「应适用」起点</td><td>NMPA 116 号公告，一手；本期 1.3 已登记，<b>超出 1—2 周窗口</b>的长周期节点，另列于此。</td></tr>
+  </tbody></table>
+</section>
+<footer>
+  <p>本期共收录 <b>18 条</b>（跨期补录 <b>0 条</b>）　|　生成时间 2026-12-07 23:26 CST　|　常规窗口 2026-12-01 — 2026-12-07（含运行当日，至检索截止时刻）　|　跨期补检：空区间</p>
+  <p>口径说明：下文「来源 + 日期」「一句话要点」为可回溯到原文的事实；「为什么对 SAS 临床统计编程有用」及 TL;DR 均为编者判断与建议，不是原文结论。媒体转述、企业新闻稿、厂商方案、厂商技术稿、观点文、未经同行评议的预印本、草案与征求意见稿均已逐条标注。本报告不含个股买卖或投资操作建议，不含任何内部信息或凭据。</p>
+  <p><b>声明</b>：本简报是对公开资料的摘要、判断与链接汇编，不含原文全文，版权归原作者及来源网站所有。摘要由 AI 概括、取舍由编者判断；如需准确信息请阅读原文，尤其标注「需核实原文」「厂商稿」「企业自述」「预印本」「草案」「状态核实」「目标日期，非承诺」「转载日 ≠ 发布日」「对象头 ≠ 官方发布日」的条目。</p>
+</footer>
+</div>
+</body>
+</html>
