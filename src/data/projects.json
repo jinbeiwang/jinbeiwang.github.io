@@ -43,6 +43,21 @@
   },
   {
     "repo": "sas-pattern-notes",
+    "title": "缺失数据与多重插补：临床试验 SAS 实战手册",
+    "summary": "Nineteen sections on missing data and multiple imputation for trial programmers, built on PROC MI and PROC MIANALYZE: why the three imputation statements are mutually exclusive, Rubin's rules worked by hand before the procedure is trusted, the two-step MCMC-then-FCS recipe that a delta-adjusted sensitivity analysis runs on, and a de-identified RA substudy SAP dissected section by section. Ships an interactive workflow diagram and a re-runnable check that reproduces every printed number.",
+    "category": "Statistical methods",
+    "lang": "zh",
+    "tags": [
+      "multiple imputation",
+      "missing data",
+      "SAS",
+      "clinical programming"
+    ],
+    "url": "https://jinbeiwang.github.io/sas-pattern-notes/mi-clinical-note.html",
+    "source": "https://github.com/jinbeiwang/sas-pattern-notes/blob/main/mi-clinical-note.html"
+  },
+  {
+    "repo": "sas-pattern-notes",
     "title": "Agent system prompt design: seven dimensions, eighteen shipped prompts",
     "summary": "How eighteen shipped system prompts are actually written, measured across the seven dimensions they all answer — and the argument the note turns on: every 'never' should be answerable with which layer actually stops the model when it disobeys. Written in Chinese, with twenty-three quoted excerpts, each checked verbatim against the archive it came from.",
     "category": "Learning log",
