@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>临床统计编程周报 · 2026-12-15</title>
+<style>:root{
+  --paper:#fbfaf7; --card:#ffffff; --ink:#17181a; --muted:#5f6368;
+  --line:#e2e0d9; --line-soft:#eeece6;
+  --accent:#1b4f8a; --accent-soft:#eef3fa;
+  --ev:#0f7b5f; --ev-soft:#eef6f2;
+  --warn:#9a5b12; --warn-soft:#fbf3e8;
+  --maxw:880px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Hiragino Sans GB",sans-serif;
+  font-size:15.5px; line-height:1.78;
+}
+.wrap{max-width:var(--maxw); margin:0 auto; padding:0 28px 80px}
+header.mast{padding:56px 0 26px; border-bottom:1px solid var(--line)}
+.kicker{font-size:11.5px; letter-spacing:.16em; text-transform:uppercase; color:var(--accent); font-weight:700}
+h1{
+  font-family:Georgia,"Songti SC","SimSun",serif; font-weight:600;
+  font-size:34px; line-height:1.3; margin:14px 0 10px; letter-spacing:.01em;
+}
+.sub{color:var(--muted); font-size:13.5px; margin:0}
+.byline{
+  margin-top:22px; padding-top:14px; font-size:12.5px; color:var(--muted);
+  background-image:linear-gradient(90deg,var(--accent) 0 50%,var(--ev) 50% 100%);
+  background-repeat:no-repeat; background-size:100% 2px; background-position:0 0;
+}
+.byline strong{color:var(--ink); font-weight:600}
+section{margin-top:44px}
+h2{
+  font-family:Georgia,"Songti SC","SimSun",serif; font-size:21px; font-weight:600;
+  margin:0 0 6px; padding-top:18px; border-top:1px solid var(--line);
+}
+h2 .num{color:var(--accent); font-size:14px; margin-right:10px; font-family:system-ui,sans-serif; font-weight:700}
+.section-note{color:var(--muted); font-size:13px; margin:0 0 22px}
+.tldr{background:var(--card); border:1px solid var(--line); border-left:3px solid var(--ev); padding:20px 24px 8px}
+.tldr ol{margin:0; padding-left:20px}
+.tldr li{margin:0 0 14px; padding-left:4px}
+.tldr b{color:var(--ev); font-weight:600}
+.item{
+  background:var(--card); border:1px solid var(--line); border-radius:2px;
+  padding:18px 22px 16px; margin:0 0 14px;
+}
+.item h3{
+  font-size:16px; font-weight:600; line-height:1.55; margin:0 0 9px;
+  font-family:Georgia,"Songti SC","SimSun",serif;
+}
+.item h3 .idx{color:var(--accent); font:700 12px system-ui,sans-serif; margin-right:9px; vertical-align:2px}
+.meta{font-size:12px; color:var(--muted); margin:0 0 12px; display:flex; flex-wrap:wrap; gap:8px; align-items:center}
+.pill{
+  display:inline-block; font-size:10.5px; letter-spacing:.04em; padding:1px 7px;
+  border:1px solid var(--line); border-radius:2px; color:var(--muted); background:#fafaf8;
+  white-space:nowrap;
+}
+.pill.first{color:var(--ev); border-color:#bcdcd0; background:var(--ev-soft)}
+.pill.second{color:var(--warn); border-color:#e8d5b5; background:var(--warn-soft)}
+.pill.date{color:var(--accent); border-color:#c9d9ec; background:var(--accent-soft)}
+.row{display:grid; grid-template-columns:76px 1fr; gap:8px 12px; margin:0 0 9px; font-size:14px}
+.row .lab{color:var(--ev); font-size:12px; font-weight:600; padding-top:3px; white-space:nowrap}
+.row .lab.n{color:var(--accent)}
+.row p{margin:0}
+.links{margin:11px 0 0; padding-top:10px; border-top:1px solid var(--line-soft); font-size:12.5px; word-break:break-all}
+.links a{color:var(--accent); text-decoration:none; border-bottom:1px solid #c9d9ec}
+.links a:hover{border-bottom-color:var(--accent)}
+.links .lbl{color:var(--muted); margin-right:6px}
+.caveat{background:#fff; border:1px solid var(--line); padding:18px 22px 6px}
+.caveat h3{font-size:14px; margin:0 0 8px; color:var(--warn)}
+.caveat ul{margin:0 0 14px; padding-left:20px}
+.caveat li{margin:0 0 8px; font-size:13.5px}
+.watch{width:100%; border-collapse:collapse; font-size:13.5px; background:#fff}
+.watch th,.watch td{border-bottom:1px solid var(--line-soft); padding:10px 10px; text-align:left; vertical-align:top}
+.watch th{color:var(--muted); font-size:12px; font-weight:600; background:#fafaf8; border-top:1px solid var(--line)}
+.watch td:first-child{color:var(--accent); font-weight:600; font-size:12.5px; white-space:nowrap}
+.watch a{color:var(--accent); text-decoration:none; border-bottom:1px solid #c9d9ec}
+.empty{color:var(--muted); font-style:normal; background:var(--ev-soft); border-left:2px solid var(--ev); padding:10px 14px; font-size:13.5px; margin:0 0 14px}
+.supplement{background:#fff; border:1px solid var(--line); border-left:3px solid var(--accent); padding:14px 18px 4px; font-size:13.5px; margin:0 0 18px; color:var(--ink)}
+.supplement p{margin:0 0 10px}
+footer{margin-top:52px; padding-top:18px; border-top:1px solid var(--line); font-size:12px; color:var(--muted)}
+footer p{margin:0 0 6px}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:.9em; background:#f2f1ec; padding:1px 4px; border-radius:2px}
+@media(max-width:640px){
+  .wrap{padding:0 18px 60px} h1{font-size:27px}
+  .row{grid-template-columns:1fr; gap:2px} .row .lab{padding-top:0}
+  .watch td:first-child{white-space:normal}
+}</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="mast">
+  <div class="kicker">Clinical Programming Weekly · Jinbei</div>
+  <h1>临床统计编程周报</h1>
+  <p class="sub">覆盖 2026-12-09 00:00 — 2026-12-15（含运行当日，共 7 天；检索截止 09:50 CST）　｜　制药与监管 · 临床研究与统计方法 · 统计编程 · CDISC · AI</p>
+  <div class="byline">生成于 <strong>2026-12-15 09:50 CST</strong>　·　本期收录 <strong>19 条</strong>（跨期补录 0 条）　·　检索：anysearch-client 路径 B（先 <strong>get_sub_domains</strong> 查证合法子域与必填参数，batch_search 并行）+ 中文公众号定向检索（固定信息源）+ 运行当日增量补检 + 宿主时效性检索（近 7 天 / 近 3 天 / 当日）+ Federal Register API、CRAN by-date、arXiv API、GitHub Releases API 与一手官网逐条复核日期　·　去重：跨期去重清单，本期启动时 <strong>154 条</strong>上期链接全部跳过；本期新增只收条目原文链接　·　跨期补检区间：<strong>空区间（上一期截止 2026-12-09 15:14 CST 晚于本期窗口起点 2026-12-09 00:00 CST），本期无跨期补录；详见第 ⑦ 节</strong></div>
+</header>
+
+<section>
+  <h2><span class="num">①</span>本周 TL;DR</h2>
+  <p class="section-note">先给判断，后给证据。以下 4 条是编者按「对日常交付的影响」排出的取舍，不是原文结论。</p>
+  <div class="tldr"><ol>
+      <li><b>本周最该排进待办的是 NMPA 的 M11 / M15 适用公告，不是某个新药获批。</b> 118 / 119 号公告 12-09 发布，自 <b>2027-06-08</b> 起提交的临床试验申请适用 M11（CeSHarP）指导原则、模板与技术规范，同期开始的相关研究适用 M15。公众号「沉香医研」12-14 的长文把关键变化点破：M11 是「三份文件」（指导原则 / 14 部分模板 / 含合规性规则、基数与业务规则的技术规范），方案从可阅读文本变成可计算数据。判断：距生效约半年，现在该做的是把方案结构化字段与现有 SAP / SDTM / ADaM 规格的映射关系盘一遍，而不是等到申报前再做一次格式转换。</li>
+      <li><b>两张一手获批页把「证据结构」讲得比结论更有用。</b> Kindosys 12-11 的批准依据同时是 RCT（NCT02616484）、回顾性自然史研究与 Expanded Access 数据，生存分析用「与匹配未治疗患者比较」得到 3.5 年死亡风险降低约 83%；teclistamab 12-10 的 MajesTEC-9 则给出 593 例、PFS HR 0.29（95% CI 0.23–0.38）、OS HR 0.60（0.43–0.83）与 Project Orbis / Assessment Aid 审评路径。判断：外部对照匹配、IRC 评估、独立审评与多辖区并行提交，都是要在 SAP 与交付包里提前留痕的口径，别在 TLF 里把它们压成一个 p 值。</li>
+      <li><b>统计编程侧本周是「验证与版本一致性」的一周。</b> CRAN 在窗口内出现 <code>clinRval</code> 0.1.2（R 包风险验证、对齐 21 CFR Part 11 / ICH E6）、<code>meddra.read</code> 0.1.0（MedDRA 加载与 SMQ 展开）、<code>admiralophtha</code> 1.6.0（眼科 ADaM）、<code>goldilocks</code> 1.1.0；其中三个包的 Windows r-release 二进制仍停在旧版本。判断：升包前核对 <code>installed.packages()</code> 的实际版本；<code>clinRval</code> 只能补「证据留存」，不能替代项目自有的独立 QC。</li>
+      <li><b>AI 侧最值得读的是两份「给结论降级」的材料。</b> arXiv 2612.18692 用注册试验结果做的基准里，25 个模型仅 3 个在 Holm 校正 + trial-clustered bootstrap 下胜过 TF-IDF 梯度提升基线，且作者明确写「结果已公布后查询，属回顾性评分而非预测」；12-15 09:19 的 GAutoTLF 论文解读把 94% 成功率拆成四类试点（CDISC Dummy 96% / Study 1 95% / Study 2 94% / Pooled Safety 92%），指出「自动修正证明可执行性，不能替代规格一致性与独立 QC」。判断：把生成结果当「可审阅的第一版程序」，把可执行 / 规格一致 / 数值正确三类证据分开记录。</li>
+    </ol>
+  </div>
+</section>
+
+<section>
+  <h2><span class="num">②</span>制药与监管</h2>
+  <p class="section-note">5 条。NMPA 一手 1 条、公众号原创技术长文 1 条、FDA 一手 2 条、EMA 一手 1 条；按官网 / 公告发布日 / 公众号页面时间戳判断窗口，落款日与时区换算见第 ⑧ 节。</p>
+  <div class="item">
+    <h3><span class="idx">1.1</span>NMPA 118 / 119 号公告：ICH M11（CeSHarP）与 M15 自 2027-06-08 起适用</h3>
+    <div class="meta"><span class="pill date">2026-12-09 官网发布</span><span class="pill first">NMPA 一手</span><span class="pill">落款 12-08</span></div>
+    <div class="row"><span class="lab">要点</span><p>国家药监局 12-09 发布 <b>2026 年第 118 号公告</b>，决定适用《M11：电子结构化协调的临床方案》ICH 指导原则、模板和技术规范文件，<b>自 2027 年 6 月 8 日起开始提交的临床试验申请均适用</b>；同日 <b>第 119 号公告</b>决定适用《M15：模型引导的药物研发一般原则》，<b>自 2027 年 6 月 8 日起开始的相关研究均适用</b>。两公告均写明相关技术指导原则可在药审中心网站查询、由药审中心负责实施过程中的技术指导；落款日期均为 2026-12-08。另有中国医药报 12-14 报道补充 ICH E2D(R1) 自 2026-12-01 可选、2027-06-01 必须，属另一文件，需核实原文。</p></div>
+    <div class="row"><span class="lab n">为何有用</span><p>M11 把方案内容映射到标准化数据字段，直接影响方案摘要、终点定义、入排标准、给药与访视安排表（Schedule of Activities）如何与后续 SDTM / ADaM 规格、SAP、TLF shell 对齐；M15 则关系到模型引导研发中分析与模拟文档的口径。判断：这是「适用范围与生效时间」的正式公告，不是本周即刻生效的合规要求；建议按半年倒排，先做字段映射与模板差异清单，不改现行提交模板。<b>公告正文未给具体技术规范附件</b>，实施细节须以药审中心公布文本为准。</p></div>
+    <div class="links"><span class="lbl">NMPA 第 118 号公告原文</span><a href="https://www.nmpa.gov.cn/xxgk/ggtg/ypggtg/ypqtggtg/20261209165509136.html">https://www.nmpa.gov.cn/xxgk/ggtg/ypggtg/ypqtggtg/20261209165509136.html</a></div>
+  </div>
+  <div class="item">
+    <h3><span class="idx">1.2</span>公众号「沉香医研」长文：M11 的技术规范、14 部分模板与「可计算数据」的转变</h3>
+    <div class="meta"><span class="pill date">2026-12-14 10:00 页面时间戳</span><span class="pill first">公众号原创技术长文</span><span class="pill second">作者解读 · 非官方文本</span></div>
+    <div class="row"><span class="lab">要点</span><p>公众号「沉香医研」（页面标注 2026 年 12 月 14 日 10:00 浙江）发布技术解读，依据 FDA 同名最终指南说明 M11 体系由<b>三份文件</b>组成：指导原则（实施理由与建议）、模板（统一目录、通用标题、内容安排，共 <b>14 个部分</b>，把方案摘要、试验流程图与访视安排表前置）、技术规范（协调化术语与标准化数据字段）。文章强调技术规范定义每一数据字段的<b>合规性规则、基数（cardinality）与字段间业务规则</b>，因此转变的实质是方案关键内容（目标、终点、入排、给药、访视）从 PDF 式「可阅读文本」变成「可计算、可交换的数据单元」；并指出方案撰写阶段即受数据字段约束、跨区域提交的一致性成本降低、结构化信息提升审评侧可及性。文末给出 NMPA 公告文件链接。</p></div>
+    <div class="row"><span class="lab n">为何有用</span><p>把 1.1 的「适用范围公告」翻译成统计编程能执行的概念：字段基数与业务规则意味着方案里一个终点或访视窗口要有唯一、可校验的结构化表达，后续 SAP / ADaM 规格 / TLF shell 才可能与之逐项对齐。判断：这是<b>公众号作者的解读，不是 ICH 或 NMPA 的官方技术规范文本</b>；「14 个部分」「三份文件」等表述宜回溯 FDA M11 最终指南与 CDE 后续公布文本再用于方案模板改造。可作为团队内部理解 M11 的入门材料，不作为合规依据。</p></div>
+    <div class="links"><span class="lbl">公众号原文</span><a href="https://mp.weixin.qq.com/s?__biz=MzYyNTgyODAyOQ==&amp;mid=2247485239&amp;idx=1&amp;sn=79f8dca993e7f54bc5c0c334b7ccae5f&amp;chksm=f1e20b636cd29cdf171f2382d5ff678632771350be5f457e6d7fd4c77a5df3fcaf681c4a885f#rd">https://mp.weixin.qq.com/s?__biz=MzYyNTgyODAyOQ==&amp;mid=2247485239&amp;idx=1&amp;sn=79f8dca993e7f54bc5c0c334b7ccae5f&amp;…#rd</a></div>
+  </div>
+  <div class="item">
+    <h3><span class="idx">1.3</span>FDA 批准 Kindosys：RCT + 回顾性自然史 + Expanded Access 三类证据并用</h3>
+    <div class="meta"><span class="pill date">2026-12-11 官网</span><span class="pill first">FDA 一手新闻稿</span><span class="pill">RWE / 监管灵活性</span></div>
+    <div class="row"><span class="lab">要点</span><p>FDA 12-11 批准 Kindosys（二氯乙酸钠）治疗原发性丙酮酸脱氢酶复合物缺乏症（PDCD），为该病首个获批疗法。有效性评价基于三个来源：<b>随机安慰剂对照试验 NCT02616484</b>、<b>描述 PDCD 患者生存结局的回顾性自然史研究</b>、以及 <b>FDA Expanded Access Program 受药者数据</b>。在「接受二氯乙酸钠治疗者 vs 匹配的未治疗患者」的生存分析中，<b>3.5 年期间死亡风险降低约 83%</b>。FDA 罕见病与医学遗传学部主任 Yuliya Yasinskaya 在新闻稿中明确表述为「严格评价包括真实世界证据在内的可用证据，并运用适当的监管灵活性」。获 Fast Track、Orphan Drug、Rare Pediatric Disease、Priority Review 认定；给药前需基因检测指导剂量。</p></div>
+    <div class="row"><span class="lab n">为何有用</span><p>一个写进官方新闻稿的「RCT + 外部 / 自然史对照 + 扩展准入」组合证据案例：匹配变量、匹配方法、生存分析时间原点、删失与敏感性分析都要在 SAP 与 ADRG / 审评资料里可追溯，TLF 也不能把匹配前后人群混在一张表里。判断：这是<b>单个罕见病获批的监管决定，不构成普遍的外部对照接受标准</b>；新闻稿未给匹配方法细节与置信区间，复算口径需核实审评文件与处方信息。</p></div>
+    <div class="links"><span class="lbl">FDA 新闻稿</span><a href="https://www.fda.gov/news-events/press-announcements/fda-approves-first-treatment-primary-pyruvate-dehydrogenase-complex-deficiency">https://www.fda.gov/news-events/press-announcements/fda-approves-first-treatment-primary-pyruvate-dehydrogenase-complex-deficiency</a></div>
+  </div>
+  <div class="item">
+    <h3><span class="idx">1.4</span>FDA 批准 teclistamab 单药用于 RRMM：MajesTEC-9 的 PFS / OS 与 Project Orbis 审评路径</h3>
+    <div class="meta"><span class="pill date">2026-12-10 官网</span><span class="pill first">FDA 一手（肿瘤药审批页）</span><span class="pill">含具体统计量</span></div>
+    <div class="row"><span class="lab">要点</span><p>FDA 12-10 批准 teclistamab（Tecvayli）单药用于既往接受过特定线数治疗的复发 / 难治性多发性骨髓瘤成人。依据 <b>MajesTEC-9（NCT05572515）</b>随机开放标签多中心试验，<b>593 例</b>随机（296 / 297，对照为研究者选择的 PVd 或 Kd）；主要终点为 <b>独立审评委员会（IRC）按 IMWG 2016 标准评估的 PFS</b>：teclistamab 组中位 PFS 未达到（95% CI 26.3–NE），对照组 8.2 个月（7.0–9.4），<b>HR 0.29（95% CI 0.23–0.38，p&lt;0.0001）</b>；OS 两组中位均未达到，<b>HR 0.60（0.43–0.83，p=0.0020）</b>。审评在 <b>Project Orbis</b> 下进行（与澳大利亚 TGA、加拿大卫生部协作）并使用申请人自愿提交的 <b>Assessment Aid</b>，比目标日期提前 1 个月批准；保留 CRS / 神经毒性黑框警告与 REMS。</p></div>
+    <div class="row"><span class="lab n">为何有用</span><p>把「独立审评 + 预设主要 / 附加终点 + HR 与 CI 完整报告 + 多辖区并行审评」串成一条可复制的交付链：IRC 评估结果作为独立数据源要与研究者评估分开建 SDTM / ADaM 域，PFS 的删失与进展判定规则、OS 的期中分析时点必须锁在 SAP；Orbis / Assessment Aid 意味着同一套分析数据集要能支撑跨辖区一致的输出。判断：本条价值在<b>方法学与交付结构</b>，不是药物本身；统计数字以 FDA 审批页为准，媒体转述的「71% / 40% 风险降低」是 HR 的换算表述。</p></div>
+    <div class="links"><span class="lbl">FDA 审批页</span><a href="https://www.fda.gov/drugs/cancer-approvals/fda-approves-teclistamab-relapsed-or-refractory-multiple-myeloma">https://www.fda.gov/drugs/cancer-approvals/fda-approves-teclistamab-relapsed-or-refractory-multiple-myeloma</a></div>
+  </div>
+  <div class="item">
+    <h3><span class="idx">1.5</span>EMA CHMP 12 月会议要点：10 个新药积极意见、1 个否定意见，扩展适应证数字曾作更正</h3>
+    <div class="meta"><span class="pill date">2026-12-11 官网（12-14 更新）</span><span class="pill first">EMA 一手</span><span class="pill second">页面内部数字口径不一致</span></div>
+    <div class="row"><span class="lab">要点</span><p>EMA 公布 <b>CHMP 2026 年 12 月 7—10 日会议要点</b>（12-11 发布）：<b>10 个新药获推荐批准</b>（含 Ambelvist、Beqalzi 有条件上市许可、Lipfendra 与重复申请 Secorzio、mFlusiva 流感 mRNA 疫苗、Pasatru、Tachymist、Talemqi、Yorlivi 有条件上市许可、Bevqolva 生物类似药），<b>对 Pimjetmi（pimicotinib）给出否定意见</b>；Gazyvaro 获推荐扩展至原发性膜性肾病，另有 8 个已上市药获适应证扩展推荐（Fintepla 涉及两项）；Verquvo 变更用途申请撤回。页面 12-14 有更新说明「适应证扩展推荐数由 9 改为 8」，而页面统计文本与部分第三方汇总仍写 9 或 10，口径不一致。会议纪要将后续公布；积极意见<b>不等于欧盟委员会上市许可</b>。</p></div>
+    <div class="row"><span class="lab n">为何有用</span><p>适应证扩展与有条件上市许可会改变后续研究的人群、终点与安全性随访口径，进而在 SAP、ADSL 人群标志与安全性合并分析里留下版本痕迹。判断：本条对日常 TLF 交付是<b>背景性信息</b>，主要价值在提醒「同一页面不同位置数字不一致」——引用官方统计前固定到具体段落与抓取日期；不做个股或商业推断。</p></div>
+    <div class="links"><span class="lbl">EMA 会议要点</span><a href="https://www.ema.europa.eu/en/news/meeting-highlights-committee-medicinal-products-human-use-chmp-7-10-december-2026">https://www.ema.europa.eu/en/news/meeting-highlights-committee-medicinal-products-human-use-chmp-7-10-december-2026</a></div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="num">③</span>临床研究与统计方法</h2>
+  <p class="section-note">4 条，均为 arXiv 预印本（未经同行评议），按与 estimand / 多重性 / 亚组 / 区域一致性日常问题的接近程度排序；日期用 arXiv v1 提交时间戳。</p>
+  <div class="item">
+    <h3><span class="idx">2.1</span>生物标志物分层确证性试验：把「给谁贴标签」当作独立决策，定义 over-/under-labeling</h3>
+    <div class="meta"><span class="pill date">2026-12-11 17:07 UTC（北京 12-12 01:07）</span><span class="pill first">arXiv 预印本</span><span class="pill second">未经同行评议</span></div>
+    <div class="row"><span class="lab">要点</span><p><i>Controlling population-misattribution errors in biomarker-stratified confirmatory trials</i>（arXiv:2612.18842）：全人群 + 生物标志物阳性亚组同时检验的试验实际有两个决策——「药是否有效」由假设检验决定，「<b>标签给谁</b>」是另一个决策。作者把后者形式化为两类错误：<b>over-labeling</b>（标志物阴性者无获益却获全人群标签）与 <b>under-labeling</b>（阴性者获益却只给亚组标签），指出 FWER 控制只管第一个决策，<b>常用闭合检验程序两者都不控制</b>，且随亚组效应增大 over-labeling 概率趋近 1。给出以标志物阴性检验统计量作为一致性门槛的做法，并刻画两类错误率随亚组效应的变化。</p></div>
+    <div class="row"><span class="lab n">为何有用</span><p>亚组分析的实际交付常常止步于「按亚组出森林图 + 交互作用 p 值」，这篇把标注人群的统计学代价写成可计算的量，适合在设计阶段与统计师讨论 α 分配、一致性门槛与亚组结论表述。判断：属方法学预印本，<b>不是监管口径</b>；SAP 若考虑引入一致性门槛需先做模拟验证，不能直接套用论文结论。</p></div>
+    <div class="links"><span class="lbl">arXiv 摘要页</span><a href="https://arxiv.org/abs/2612.18842">https://arxiv.org/abs/2612.18842</a></div>
+  </div>
+  <div class="item">
+    <h3><span class="idx">2.2</span>多区域临床试验中区域 CATE 曲线的等价性检验</h3>
+    <div class="meta"><span class="pill date">2026-12-09 04:40 UTC（北京 12-09 12:40）</span><span class="pill first">arXiv 预印本</span><span class="pill second">未经同行评议</span></div>
+    <div class="row"><span class="lab">要点</span><p><i>Equivalence Testing of Regional Conditional Average Treatment Effects in Multi-Regional Clinical Trials</i>（arXiv:2612.14323）：针对 MRCT 中「区域间治疗效应一致性 / 可交换性」支持监管批准的需求，提出对两区域 <b>条件平均治疗效应（CATE）曲线的等价性检验</b>，而不是常见的边际区域效应比较。以两曲线均方根差度量距离，原假设为「距离 ≥ 临床界值」；用 debiased machine learning 构造条件均值等于 CATE 的伪结局，在基函数上回归得到经验距离估计量，证明其在正距离下一致且渐近正态，并给出 bootstrap 程序。</p></div>
+    <div class="row"><span class="lab n">为何有用</span><p>区域一致性是 MRCT 里常见的一张「按区域列效应量 + 交互检验」TLF；这篇提示边际比较与按协变量分层的条件效应可能给出不同判断，且等价性需要<b>预先设定临床界值</b>而非事后看 p 值。判断：方法依赖 DML 伪结局与 bootstrap，实施成本高、尚未见监管采纳；适合作为 SAP 讨论的备选敏感性分析，不替代预设的区域一致性策略。</p></div>
+    <div class="links"><span class="lbl">arXiv 摘要页</span><a href="https://arxiv.org/abs/2612.14323">https://arxiv.org/abs/2612.14323</a></div>
+  </div>
+  <div class="item">
+    <h3><span class="idx">2.3</span>继续随访下的成对治疗效应组序贯分析：独立增量假设被破坏时的期中监测</h3>
+    <div class="meta"><span class="pill date">2026-12-11 02:46 UTC（北京 12-11 10:46）</span><span class="pill first">arXiv 预印本</span><span class="pill second">未经同行评议</span></div>
+    <div class="row"><span class="lab">要点</span><p><i>Group sequential analysis of pairwise treatment effects under continuing follow-up</i>（arXiv:2612.17891）：广义成对比较（generalized pairwise comparisons）中，治疗效应概括「随机治疗组患者按预设临床规则相对随机对照患者表现如何」。若把死亡优先于住院，患者在期中分析可能以住院较少「赢」，之后因先死亡而「输」；这类<b>胜负反转</b>以及删失权重 / 状态占有概率估计的变化，会使标准组序贯检验依赖的<b>独立增量假设失效</b>。作者为「整个随访期成对效应为零」的原假设给出三类期中监测策略：共享窗口检验（每对在共同随访窗口内比较），以及两种在每次查看时用统一时间界限的时间限制检验（其一以逆概率加权估计 net benefit = 胜率减负率）。</p></div>
+    <div class="row"><span class="lab n">为何有用</span><p>「期中分析 + 层级优先终点 + 继续随访」是 DMC / IDMC 交付里最容易出错的组合：数据切割后重算权重、反转判定、α 消耗函数与独立增量假设都要在 SAP 与 DMC 章程中写死，程序还要能按每次 cut 复现历史输出。判断：这是方法学方案，<b>未见监管指南或标准软件包实现</b>；若项目采用 net benefit / win ratio 类 estimand，值得先读方法部分再决定是否纳入敏感性分析。</p></div>
+    <div class="links"><span class="lbl">arXiv 摘要页</span><a href="https://arxiv.org/abs/2612.17891">https://arxiv.org/abs/2612.17891</a></div>
+  </div>
+  <div class="item">
+    <h3><span class="idx">2.4</span>协变量校正 RMST 的一般贝叶斯推断：修正小样本下过度保守的可信区间</h3>
+    <div class="meta"><span class="pill date">2026-12-10 07:09 UTC（北京 12-10 15:09）</span><span class="pill first">arXiv 预印本</span><span class="pill second">未经同行评议</span></div>
+    <div class="row"><span class="lab">要点</span><p><i>General Bayesian Inference for Covariate-Adjusted Restricted Mean Survival Time Using Pseudo-Observations</i>（arXiv:2612.16248）：RMST 差可在不依赖比例风险假设下度量治疗效应，协变量校正能提升精度，但基于伪观测的贝叶斯 GMM 在<b>小样本下给出的可信区间过于保守</b>。作者在一般贝叶斯推断框架下建立广义后验的渐近正态性，证明其点估计与区间估计渐近等价于带普通 sandwich 方差的 GEE；进而提出把加权矩阵<b>归一化到单位行列式</b>以去除参数相关的尺度分量，并给出相应设定。</p></div>
+    <div class="row"><span class="lab n">为何有用</span><p>RMST 与协变量校正是非比例风险情形下常见的 SAP 备选主分析；伪观测 + GEE / sandwich 方差的实现细节（权重矩阵、小样本行为）直接影响区间宽度与结论方向。判断：属统计理论预印本，<b>尚未形成可直接引用的标准实现</b>；若现有项目已用 RMST，可据此检查区间是否异常保守，但不应在 SAP 锁定后临时更换方差估计方法。</p></div>
+    <div class="links"><span class="lbl">arXiv 摘要页</span><a href="https://arxiv.org/abs/2612.16248">https://arxiv.org/abs/2612.16248</a></div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="num">④</span>统计编程</h2>
+  <p class="section-note">5 条。CRAN 包版本 4 条（逐条核对源码与二进制版本）、SAS 生态厂商动态 1 条；本周未发现可核实的 SAS 9 / Viya 版本或 Hot Fix 层面新增，详见第 ⑧ 节。</p>
+  <div class="item">
+    <h3><span class="idx">3.1</span>CRAN 新包 <code>clinRval</code> 0.1.2：面向 21 CFR Part 11 / ICH E6 的 R 包风险验证证据</h3>
+    <div class="meta"><span class="pill date">2026-12-12 CRAN Published</span><span class="pill first">CRAN 一手</span><span class="pill second">Windows r-release 二进制不可用</span></div>
+    <div class="row"><span class="lab">要点</span><p><code>clinRval</code> 于 12-12 发布 0.1.2，定位为临床 / 受监管环境中 R 包使用的<b>风险化验证（risk-based validation）证据工具</b>，对齐 21 CFR Part 11 与 ICH E6 对计算机化系统与软件可信度的要求；提供环境捕获（environment capture）、准确性检查（accuracy checks）与报告辅助函数，用于把「包装了什么版本、在什么环境下跑过、哪些数值检查通过」固化为可归档记录。CRAN 页面显示 Windows r-release 二进制当时尚不可用。</p></div>
+    <div class="row"><span class="lab n">为何有用</span><p>用 R 参与 TLF 或独立 QC 时，GxP 语境下最常被问的不是「代码对不对」而是「如何证明这个环境可信」；该包把环境快照、数值检查与报告落成可复现的文件，正好补上验证包（validation package）里的证据层。判断：这是<b>第三方 0.1.x 初始版本</b>，其生成的记录不等于监管接受，也不能替代项目既有的双编程 / 独立 QC；若试用，先固定版本并对照现有 SOP 检查证据字段是否齐备。</p></div>
+    <div class="links"><span class="lbl">CRAN 包页</span><a href="https://cran.r-project.org/web/packages/clinRval/index.html">https://cran.r-project.org/web/packages/clinRval/index.html</a></div>
+  </div>
+  <div class="item">
+    <h3><span class="idx">3.2</span>CRAN 新包 <code>meddra.read</code> 0.1.0：MedDRA 数据加载与 SMQ 展开</h3>
+    <div class="meta"><span class="pill date">2026-12-12 CRAN Published</span><span class="pill first">CRAN 一手</span><span class="pill second">二进制仍 0.0.1</span></div>
+    <div class="row"><span class="lab">要点</span><p><code>meddra.read</code> 12-12 发布 0.1.0，提供 MedDRA 词典文件的加载与 <b>SMQ（标准化 MedDRA 查询）展开</b>等读取功能，面向安全性数据的编码与分组分析；使用需自行持有<b>已获许可的 MedDRA 数据</b>，包本身不含词典。CRAN 页面显示 Windows r-release / r-oldrel 二进制仍停在 <b>0.0.1</b>，与源码版本不一致。</p></div>
+    <div class="row"><span class="lab n">为何有用</span><p>AE 的 SOC / PT 层级、SMQ 归属与词典版本是安全性 TLF 与 SDTM AE 域编码最易出现口径漂移的地方；把词典读取与 SMQ 展开脚本化，有利于把「MedDRA 版本号 + SMQ 版本 + 展开规则」写进 ADRG / 交付说明并复现。判断：<b>不含词典数据、需合法授权</b>，且二进制滞后；升级后应以 <code>installed.packages()</code> 核对实际版本，切勿把 CRAN 页面版本号当作已安装版本。</p></div>
+    <div class="links"><span class="lbl">CRAN 包页</span><a href="https://cran.r-project.org/web/packages/meddra.read/index.html">https://cran.r-project.org/web/packages/meddra.read/index.html</a></div>
+  </div>
+  <div class="item">
+    <h3><span class="idx">3.3</span><code>admiralophtha</code> 1.6.0：眼科 ADaM 资产库随 admiral 1.6.x 系列对齐</h3>
+    <div class="meta"><span class="pill date">2026-12-09 CRAN Published</span><span class="pill first">CRAN 一手</span><span class="pill">pharmaverse 生态</span></div>
+    <div class="row"><span class="lab">要点</span><p><code>admiralophtha</code> 12-09 发布 <b>1.6.0</b>，用于以 R 生成符合 CDISC 的眼科 ADaM 数据集，依赖 <code>admiral ≥ 1.6.1</code> 与 <code>admiraldev ≥ 1.6.1</code>（另有 dplyr、lifecycle、magrittr、rlang 等）；vignettes 覆盖 <b>ADBCVA、ADGA、ADOE、ADVFQ</b> 与 Ophthalmology Standards 等。Windows / macOS 各二进制通道均提供 1.6.0。GitHub Releases API 显示 <code>admiral</code> v1.6.0 / v1.6.1、<code>admiraldev</code> v1.6.1 均在本期窗口之前发布且部分已在上期收录。</p></div>
+    <div class="row"><span class="lab n">为何有用</span><p>眼科试验的 BCVA、眼内压、视野与问卷类终点在 BDS 结构里派生规则多（左右眼、访视、基线、字母数换算），有可直接读的 vignette 比从通用 ADaM 模板推演更省事，也更利于把派生规则与 Define-XML 的 <code>MethodDef</code> 对齐。判断：<b>依赖硬门槛是 admiral ≥ 1.6.1</b>，只升眼科扩展包而不同步升主包会安装失败；R 侧产物若要与 SAS 交付并行验证，仍需按项目规格做独立 QC。</p></div>
+    <div class="links"><span class="lbl">CRAN 包页</span><a href="https://cran.r-project.org/web/packages/admiralophtha/index.html">https://cran.r-project.org/web/packages/admiralophtha/index.html</a></div>
+  </div>
+  <div class="item">
+    <h3><span class="idx">3.4</span><code>goldilocks</code> 1.1.0 更新，二进制通道版本滞后</h3>
+    <div class="meta"><span class="pill date">2026-12-14 CRAN Published</span><span class="pill first">CRAN 一手</span><span class="pill second">二进制版本不一致</span></div>
+    <div class="row"><span class="lab">要点</span><p><code>goldilocks</code>（Goldilocks 适应性设计相关方法）12-14 发布源码 <b>1.1.0</b>；CRAN 页面显示 <b>Windows / macOS r-release 二进制仍为 1.0.0</b>，macOS r-oldrel(arm64) 甚至为 0.6.0，三处版本互不一致。这是本期窗口内 CRAN 临床相关更新中版本通道差异最明显的一个。</p></div>
+    <div class="row"><span class="lab n">为何有用</span><p>适应性设计的样本量重估、期中决策规则对版本号极敏感：同一 SAP 在不同机器上装到不同版本，可能得不到一致的重估结果。判断：本条的价值主要是<b>版本一致性的操作提醒</b>——在验证记录里写明「源码 / 二进制 / 安装版本 + 抓取日期」，必要时锁定源码安装；不要仅凭 CRAN 包页的版本号推断本地环境。</p></div>
+    <div class="links"><span class="lbl">CRAN 包页</span><a href="https://cran.r-project.org/web/packages/goldilocks/index.html">https://cran.r-project.org/web/packages/goldilocks/index.html</a></div>
+  </div>
+  <div class="item">
+    <h3><span class="idx">3.5</span>SAS 宣布 VA 医学研究证据平台采用 Viya 共享服务（厂商公告 / 媒体分析）</h3>
+    <div class="meta"><span class="pill date">2026-12-10 厂商公告</span><span class="pill first">SAS 新闻稿（经媒体全文刊载）</span><span class="pill second">厂商自述 · 与日常 TLF 间接相关</span></div>
+    <div class="row"><span class="lab">要点</span><p>SAS 12-10 宣布美国退伍军人事务部（VA）以 <b>SAS Viya</b> 现代化其医学研究证据平台：规划中的共享服务支持 <b>10,000+ 用户、1,000+ 研究项目、日均处理 100 TB 以上数据</b>，采用基于消费量的 MASP 合同许可模式。媒体分析明确指出这些是<b>规划的下一代服务参数，不是当前用量</b>，且公告未逐项说明具体部署功能、价格、发布时间或支持版本；数字来自 SAS 自述。</p></div>
+    <div class="row"><span class="lab n">为何有用</span><p>与临床统计编程日常交付只是<b>间接相关</b>：值得留意的是「共享、受治理、可审计的大规模分析平台」这类架构在真实世界证据与多项目复用场景里会抬高环境留痕与权限隔离要求，和 3.1 的 R 包验证证据是同一类问题。判断：这是<b>厂商新闻稿 + 媒体分析，不是 SAS 版本更新、Hot Fix 或产品发布</b>；本周未发现可核实的 SAS 9 / Viya 版本新增，故只作生态动态登记，不据此调整本地或服务器 SAS 环境。提交服务器的 SAS 源码仍须全 ASCII。</p></div>
+    <div class="links"><span class="lbl">媒体分析（含公告要点与边界说明）</span><a href="https://www.unite.ai/va-modernizes-medical-research-platform-with-planned-sas-viya-service">https://www.unite.ai/va-modernizes-medical-research-platform-with-planned-sas-viya-service</a></div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="num">⑤</span>CDISC</h2>
+  <p class="section-note">2 条。<b>本周 CDISC 无正式新标准 / 受控词表发布</b>；Newsroom 自 12-02 年度报告后无新增，cdisc-org 相关仓库窗口内无 release（GitHub Releases API 核对），故本节只收 FDA 数据标准项目月度更新与一篇可核查的实操长文，不凑数。</p>
+  <div class="item">
+    <h3><span class="idx">4.1</span>FDA CDER 数据标准项目「What's New · December 2026」上线 Joint Action Plan v2.5</h3>
+    <div class="meta"><span class="pill date">2026-12（仅到月份）</span><span class="pill first">FDA 一手页面</span><span class="pill second">PDF 内容未核验</span></div>
+    <div class="row"><span class="lab">要点</span><p>FDA <b>CDER Data Standards Program</b> 页面「What's New」新增 <b>December 2026 — CDER-CBER Data Standards Program Joint Action Plan v2.5</b>（PDF，285 KB，链接 <code>media/197263/download?attachment</code>），上一条为 June 2026 的 CBER-CDER 2025 Annual Assessment（410 KB）。页面说明该项目依 PDUFA 承诺推进数据标准与电子提交要求，并指向 <b>FDA Data Standards Catalog</b>（Study Data Standards Resources 页）。另有第三方法规库把 <b>Data Standards Catalog 最终指南记为 2026-12-07 发布</b>（xlsx 约 612 KB），该日期早于本期窗口起点，仅作背景，不计为本周条目。</p></div>
+    <div class="row"><span class="lab n">为何有用</span><p>Joint Action Plan 是 FDA 与 CBER 对「未来要推动哪些标准、与哪些 SDO 协作」的公开路线图，决定后续申报要支持的 SDTM / ADaM / Define-XML 与词表版本节奏；Catalog 才是判断某一研究起始日应锁哪一版的依据。判断：页面<b>只给月份、不给具体发布日</b>，且 <b>v2.5 PDF 下载在本次核验中未成功读取，内容未核实</b>；因此本条只登记「有新版本上线」这一可核实事实，不转述其行动计划条目，也不据第三方摘要推断版本要求变动。</p></div>
+    <div class="links"><span class="lbl">FDA 项目页</span><a href="https://www.fda.gov/drugs/electronic-regulatory-submission-and-review/cder-data-standards-program">https://www.fda.gov/drugs/electronic-regulatory-submission-and-review/cder-data-standards-program</a></div>
+  </div>
+  <div class="item">
+    <h3><span class="idx">4.2</span>技术长文：FDA 要求什么、define.xml 里必须放什么（对齐 TCG v6.3）</h3>
+    <div class="meta"><span class="pill date">2026-12-10 技术博客</span><span class="pill first">第三方技术博客</span><span class="pill second">非官方标准更新</span></div>
+    <div class="row"><span class="lab">要点</span><p>GCP Blog 12-10 长文按 FDA 标准化研究数据指南（2021-06）、<b>Study Data Technical Conformance Guide v6.3（2026-10）</b>与 Define-XML v2.1 规范整理成可执行清单：<code>def:Context="Submission"</code> 才触发提交场景强制规则；<b>监管提交中所有变量必须提供 <code>def:Origin</code></b>（六种 Type：Collected / Derived / Assigned / Protocol / Predecessor / Not Available，ADaM 场景下 Derived / Assigned 的 Source 恒为 Sponsor）；派生变量「必须提供 <code>MethodDef</code>」；值级元数据用 <code>def:ValueListDef</code> + <code>def:WhereClauseDef</code>（常用于 SDTM findings 的 —ORRES / —STRESC 与 ADaM BDS 的 AVAL / AVALC）；CodeList / ExternalCodeList、<code>def:CommentDef</code>、aCRF 与 <code>def:SupplementalDoc</code> 的相对路径约束；提交时另需 KeySequence、Domain、SASDatasetName / SASFieldName、ArchiveLocationID 等。并区分「标准自身的一致性规则」与「FDA 要求」，说明 FDA 不豁免不符合任何支持标准的数据、但可申请版本豁免；FDA 自动技术拒收检查会读 <code>ts.xpt</code> 的研究起始日期与 file tags；cSDRG / ADRG 与数据标准化计划属建议而非要求。</p></div>
+    <div class="row"><span class="lab n">为何有用</span><p>基本就是一份 define.xml 交付前的自检表：把「每个派生变量有没有 MethodDef、Origin 类型与 Source 是否填对、ValueListDef 是否覆盖 PARAMCD 分层、aCRF 页码与相对路径是否有效、file tags 是否齐全」落到逐项检查，比只看验证器报错更早发现问题。判断：这是<b>第三方技术博客对一手规范的整理，不是 CDISC 或 FDA 的新发布</b>；具体条款须回溯 TCG v6.3 与 Define-XML v2.1 原文，且 FDA 计划每年 3 月 / 10 月更新 TCG，下次更新前留意版本。</p></div>
+    <div class="links"><span class="lbl">技术长文</span><a href="https://gcpblog.org/cdisc-standards">https://gcpblog.org/cdisc-standards</a></div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="num">⑥</span>AI</h2>
+  <p class="section-note">3 条。arXiv 预印本 2 条、技术社区论文解读 1 条；均给出可核查出处或可复现材料，剔除纯营销与「颠覆式」表述。</p>
+  <div class="item">
+    <h3><span class="idx">5.1</span>用注册试验结果给语言模型做基准：25 个模型仅 3 个胜过 TF-IDF 基线，且是回顾性评分</h3>
+    <div class="meta"><span class="pill date">2026-12-11 15:29 UTC（北京 12-11 23:29）</span><span class="pill first">arXiv 预印本</span><span class="pill">含 ancillary files</span></div>
+    <div class="row"><span class="lab">要点</span><p><i>Benchmarking Language Models on Registered Clinical Trial Analyses</i>（arXiv:2612.18692，62 页 / 11 图 / 29 表）：不标注整项试验成败，而标注<b>一条已注册的统计分析</b>——申办方在 ClinicalTrials.gov 公布的 p 值 &lt; 0.05 或（无 p 值时）置信区间排除零即为阳性，注册库无法判定的不标注。测试集为 2026 年提交结果的分析，让前沿模型只读注册库文本、微调开源 checkpoint 与同 prompt 上拟合的 <b>TF-IDF 梯度提升基线</b>比较；在 <b>paired trial-clustered bootstrap + Holm 校正</b>下，<b>25 个模型中仅 3 个胜过基线</b>，三者知识截止均延伸至测试窗口，但 difference-in-differences 未发现该暴露带来优势，中位数模型与基线持平。共同错误多为「把显著结果判成不显著」，且分布随标签读取方式变化；作者明确写「模型在结果公布后被查询，属<b>回顾性评分而非预测</b>」，并说明合并准确率同时描述标签混合与预测。标签、逐模型预测与全部结果表以 <b>ancillary files</b> 随文提供（README.md 可访问）。</p></div>
+    <div class="row"><span class="lab n">为何有用</span><p>对「让 LLM 读方案 / 注册库判断分析结果」类设想给出可核对的反例与正确评价方法：试验内聚类 bootstrap、Holm 校正、知识截止泄漏检查、标签层分层报告，都是评估 AI 辅助统计分析时应照搬的口径。判断：这是<b>回顾性基准，不是前瞻预测能力证据</b>（另有配套研究在独立进行中队列上预先锁定预测）；ancillary files 使结果可复算，符合「有可复现材料」的收录标准，但不能据此推断 LLM 能承担 SAP 或 TLF 的结论判断。</p></div>
+    <div class="links"><span class="lbl">arXiv 摘要页</span><a href="https://arxiv.org/abs/2612.18692">https://arxiv.org/abs/2612.18692</a></div>
+  </div>
+  <div class="item">
+    <h3><span class="idx">5.2</span>运行当日发布：GAutoTLF 论文解读把 94% 成功率拆成四类证据，并追问模板维护成本</h3>
+    <div class="meta"><span class="pill date">2026-12-15 09:19:51 页面时间戳</span><span class="pill first">技术社区论文解读</span><span class="pill second">原始论文无公开有效链接</span></div>
+    <div class="row"><span class="lab">要点</span><p>12-15 09:19:51 发布的《读完 PPT 再看论文：GAutoTLF 的证据、边界与可维护性》，针对 PHUSE US Connect 2026 <b>Paper ML18「Real-Time AI-Driven TLF Generation with GAutoTLF」</b>做方法学复核（配套 <code>PRE_ML18.pdf</code>；文中称<b>论文全文目前没有可公开访问的有效网页链接</b>）。要点：系统以 Shell 说明 + ADaM 元数据 + <code>rtables</code> 模板 + 用户请求限定模型自由度，本地执行、错误分类与最多 3 轮自动修正、人工复核；试点结果为 <b>CDISC Dummy 24 个输出 96%、Study 1 37 个 95%、Study 2 31 个 94%、Pooled Safety 25 个 92%，Overall 94%（平均尝试 1 次、每输出约 3.0 分钟）</b>。解读指出论文未展开成功判定标准与失败类型、未逐项说明独立数值复核、硬件 / 模型参数 / 成本未明；并提出 <code>Preview</code> 值的数据边界、标注版 Excel Shell 的持续维护、模板通用性与全量回归、以及「可执行性 / 规格一致性 / 结果与追溯」三层验证证据的区分。</p></div>
+    <div class="row"><span class="lab n">为何有用</span><p>直接对应日常 TLF 自动化：把「生成可审阅的第一版程序」与「可交付」分开，把运行成功、格式正确、统计数值正确三类结果分别留证，并把 Shell 结构化、模板与标注规则当作受控资产纳入版本控制。判断：这是<b>技术社区对会议论文的解读，ML18 论文原文暂无可公开访问链接</b>，94% 为特定试点场景下的厂商 / 作者自报数字，<b>不是生产级自动放行证据</b>；建议以 <code>PRE_ML18.pdf</code> 与后续正式论文复核，勿把演示效率直接写进流程收益测算。</p></div>
+    <div class="links"><span class="lbl">技术社区解读原文</span><a href="https://h.sjds.net/a/550780.html">https://h.sjds.net/a/550780.html</a></div>
+  </div>
+  <div class="item">
+    <h3><span class="idx">5.3</span>混合 LLM 因果发现流水线的无参考评估：metamorphic 交换检验与「LLM 是否真的帮上忙」</h3>
+    <div class="meta"><span class="pill date">2026-12-09 02:31 UTC（北京 12-09 10:31）</span><span class="pill first">arXiv 预印本</span><span class="pill second">未经同行评议</span></div>
+    <div class="row"><span class="lab">要点</span><p><i>Metamorphic and Reference-Free Evaluation of a Hybrid LLM Causal Discovery Pipeline on Alzheimer's Cohorts</i>（arXiv:2612.14201）：针对「LLM 的答案难以验证」，用统计算法先决定数据能决定的部分、LLM 只从文献补剩余方向且不覆盖数据。作者指出常规指标只评最终图、无法判断 LLM 是否起作用，于是<b>在无参考图的情况下同时计数「数据留下多少未定成对方向」与「LLM 回答了其中多少」</b>；正确性用 <b>swap test</b>（交换两变量顺序的 metamorphic 检验）判断，该检验<b>只能证伪、不能证实</b>；报告每个 F1 的下界、完整图 F1 与带 bootstrap 区间的增益，并在 ADNI 等两个真实阿尔茨海默病队列上评估。</p></div>
+    <div class="row"><span class="lab n">为何有用</span><p>「没有金标准时如何验证 AI 输出」是 AI 辅助编程与文档自动化的共同难题：把「模型有没有被用到、能否被证伪、增益是否有区间」写成可记录的检查项，比笼统报一个准确率更适合 GxP 语境下的验证文档。判断：应用场景是<b>因果发现而非临床统计编程 / TLF</b>，与日常交付相关性较弱；收录理由是方法学上提供了可复用的「无参考评估 + 证伪型检验」思路，不构成对任何 AI 工具合规性的背书。</p></div>
+    <div class="links"><span class="lbl">arXiv 摘要页</span><a href="https://arxiv.org/abs/2612.14201">https://arxiv.org/abs/2612.14201</a></div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="num">⑦</span>跨期补录</h2>
+  <p class="section-note">按 2026-11-16 约定的滚动闭合规则，在生成正文前固定做一次跨期回溯补检；补录不占五主题条数上限，链接照常进去重清单。</p>
+  <div class="empty"><b>本期无跨期补录。</b> 上一期（2026-12-09）页头写明「检索截止 <b>15:14 CST</b>」；本期常规窗口起点为 <b>2026-12-09 00:00 CST</b>。补检区间 = 上一期截止 → 本期窗口起点，即 <b>2026-12-09 15:14 → 2026-12-09 00:00 CST</b>，因起点晚于终点而为<b>空区间（负区间）</b>，故本期无跨期补录。两期窗口在 12-09 00:00 — 15:14 CST 重叠，重叠部分靠 <code>_seen_links.json</code>（154 条）去重，不重复计入；上一期截止之后到本期检索截止（12-15 09:50 CST）之间的内容全部落在本期窗口内，没有时间空档。本期截止之后至当天结束的内容由下一期按其补检区间处理。</div>
+</section>
+
+<section>
+  <h2><span class="num">⑧</span>口径与存疑</h2>
+  <p class="section-note">写明哪些是媒体转述、哪些说法未获一手来源确认，以及本期的检索范围与剔除理由。</p>
+  <div class="caveat"><h3>逐条口径</h3><ul>
+    <li><b>检索截止与覆盖范围</b>：本期实际检索截止 <b>2026-12-15 09:50 CST</b>（北京时间），「含运行当日」只覆盖到该时刻，不是全天。运行当日增量补检范围为 12-15 00:00 → 09:50 CST：宿主 <code>WebSearch</code> 以「FDA / EMA / NMPA / CDE 指导原则 公告 2026 年 12 月 15 日」「CDISC / SDTM / ADaM / Define-XML / estimand」「site:mp.weixin.qq.com 中文关键词」跑 freshness=d1 / d3，命中 <b>5.2（09:19:51 发布）</b>一条合格当日内容并收入第 ⑥ 节；其余命中为丁香园 12-15 早报（社区用户贴，转引中国医药报 12-14）、中国医药报 12-15 周看点（回顾稿）、CFDI 政策法规列表页，以及 MTMT 12-15 01:07 索引的 <i>Leveraging Synthetic Clinical Data…</i>（MDPI <i>Healthcare</i> 2026, 14(17):2870，<b>实际发表日 2026-09-07</b>，属索引时间而非发布日，且原文明确写「未做正式 CDISC / GCP 映射」）→ 均按旧闻 / 转述 / 与主题无关剔除。检索时刻之后发布的内容不计入本期。</li>
+    <li><b>跨期补检</b>：区间为空，理由与重叠处理见第 ⑦ 节，未另做补录检索；两期窗口连续、无时间空档。rrule 未改（周一 10:00），本次为<b>周一 09:50 档触发</b>，页头已如实写明。上期截止 12-09 15:14 之后至当天结束、以及 12-10—12-14 的内容都落在本期窗口内。</li>
+    <li><b>公众号固定信息源</b>：本期先按 skill 要求跑 <code>get_sub_domains</code> 查证合法子域与必填参数，再以 <code>social_media.social_media</code>（<code>type=wechatmp</code> + <code>keyword</code>）检索，返回的仍是 CDISC / PharmaSUG 官网与会议落地页、无公众号文章与页面时间戳，属<b>静默降级</b>，不可依赖。改用宿主 <code>WebSearch</code> 以 <code>site:mp.weixin.qq.com</code> 及中文关键词（CDISC / ADaM / SDTM / 统计编程 / ICH M11 / 会议通知 / 资料上线）做 freshness=d7 / d3 / d1 定向检索，<b>命中一条合格原创技术长文（1.2，公众号「沉香医研」2026-12-14 10:00，页面时间戳已用 WebFetch 读取）</b>，并核验其引用的 NMPA 公告链接。另有云南药监、江西药监、上海药监等省级药监官方公众号 12-09 后转载 118 / 119 号公告全文，属<b>官方转载、内容与 1.1 同源</b>，按「剔除纯转载」不另计条目；省级号页面多为截图式排版，未用于事实断言。</li>
+    <li><b>工具降级与限制</b>：anysearch-client 路径 B CLI 正常，<code>runtime.conf</code> 指向 node CLI、本机 <code>.env</code> 存在；<code>finance.news</code> 返回与本主题不匹配的内容、<code>academic.paper</code> 返回 ICH E9(R1) 旧 PDF 与 2020 年论文、<code>code.doc</code> / <code>code.qa</code> 返回无日期的旧 README / 2022 issue、<code>social_media.social_media</code> 静默降级，故一律改用一手官网 + 宿主时效性检索 + Federal Register API（12-09—12-15 FDA 文件 11 条，无本主题相关的重大新指南）+ CRAN by-date 页（窗口 12-09—12-14 计数 85 / 56 / 63 / 94 / 43 / 107，无 12-15 行）+ arXiv API + GitHub Releases API 交叉核验。宿主 <code>WebSearch</code> 两次返回 524 / 503，改换措辞与一手 API 后完成；<code>WebFetch</code> 首次猜错 CRAN 包名 <code>meddraread</code>，已按 by-date 更正为 <code>meddra.read</code>。</li>
+    <li><b>媒体转述 / 厂商稿 / 企业自述</b>：3.5 为 SAS 12-10 新闻稿经媒体全文刊载 + 第三方分析，10,000 用户 / 1,000 项目 / 100 TB 均为<b>厂商自述的规划参数、非当前用量</b>；1.2 为公众号作者解读，不是官方技术规范；4.2 为第三方技术博客对一手规范的整理；5.2 为技术社区对会议论文的解读，且<b>ML18 论文原文暂无可公开访问链接</b>，94% 等数字属作者 / 厂商自报试点结果；5.1 / 5.3 与 2.1—2.4 为 arXiv 预印本，未经同行评议。1.1 / 1.3 / 1.4 / 1.5 / 3.1—3.4 / 4.1 为一手官网或 CRAN 页面。</li>
+    <li><b>未获一手确认、故未收或仅作背景</b>：① 二手转述称 <b>EMA 于 12-10 发布 NAMs（新方法学）草案</b>，EMA News 12-09—12-15 列表与所猜一手 PDF 路径均未找到，<b>需核实原文</b>，未收；② FDA CDER Data Standards Program 页的 <b>Joint Action Plan v2.5 PDF</b> 下载在本次核验中返回 404 / 本地回退禁用，仅核实页面标题与月份，<b>内容未核验</b>，4.1 已逐句标出；③ CDE 慢性乙型肝炎肝纤维化指导原则二手来源显示落款 12-03 / 发布 12-07 / 转载 12-10 三层日期，缺 CDE 一手 URL，且与统计编程相关性低，未收；④ CDE Q3C(R10) 征求意见（12-10，截止 2027-01-15）与统计编程相关性低，未收；⑤ 一临云 EClinCloud 12-09 年度盘点为厂商编辑团队回顾稿，非官方公告，未收；⑥ <b>FDA Data Standards Catalog 最终指南记 2026-12-07 发布</b>（第三方法规库，xlsx 约 612 KB），早于本期窗口起点，仅作 4.1 背景；⑦ SAS Communities 检索结果用「Posted Tuesday / Wednesday」相对日期、无绝对时间戳，不按本周新闻收。</li>
+    <li><b>日期与时区口径</b>：1.1 以 NMPA 官网发布时间 12-09 判断窗口，落款 12-08 另标（官网 URL 路径含 20261209）；1.2 用公众号页面时间戳 2026-12-14 10:00；1.3 / 1.4 / 1.5 用官网新闻稿 / 审批页 / 会议要点发布日；2.1—2.4、5.1、5.3 用 arXiv API 的 v1 <code>&lt;published&gt;</code> UTC 时间戳并换算北京时间（UTC+8）；3.1—3.4 用 CRAN 页面 <code>Published</code> 字段；4.1 页面仅给「December 2026」；4.2 / 5.2 用页面发布时间戳。跨日内容按北京时间判断归属窗口。</li>
+    <li><b>版本一致性风险</b>：3.1 <code>clinRval</code> 0.1.2 的 Windows r-release 二进制当时不可用；3.2 <code>meddra.read</code> 源码 0.1.0、Windows r-release / r-oldrel 二进制仍 0.0.1；3.4 <code>goldilocks</code> 源码 1.1.0、Windows / macOS r-release 二进制 1.0.0、macOS r-oldrel(arm64) 0.6.0；3.3 <code>admiralophtha</code> 1.6.0 各二进制通道一致，但硬依赖 <code>admiral ≥ 1.6.1</code>。升包前核对实际安装版本，别只看 CRAN 版本号。</li>
+    <li><b>剔除记录（不凑数）</b>：上期已收并已在去重清单的 E6(R3) Annex 2、NMPA 116 号公告、CDISC 2026 Impact Report、受控词表中文翻译页、TMF IG 公众评审页、admiral v1.6.0 / v1.6.1 release 等均跳过；CDISC Newsroom 12-02 后无新增、cdisc-org 仓库窗口内无 release，故第 ⑤ 节只收 2 条并明写「本周无正式新标准」；CDISC Chinese Translations of Controlled Terminology 页的「31 December 2026」是<b>公众审阅截止日</b>而非发布日，未误收；2026 CDISC China Interchange 演讲存档为 8 月会议资料、PharmaSUG SDE India 2026 为 4 月会议，均不属本周；arXiv 2612.16292（moving-window FDP 在线多重检验）、2612.18828（BOP2-KM）、2612.17321（AI-powered Kaplan-Meier）、2612.18994（SSPICE）等按主题相关性与条数上限剔除，不凑满 5 条；CDE 列表页返回「非法输入」错误页，改用具体页面与二手转述核验。</li>
+    <li>本报告不含个股买卖或投资操作建议，不含任何内部信息、凭据或非公开内容；本页为公开页面。</li>
+  </ul></div>
+</section>
+
+<section>
+  <h2><span class="num">⑨</span>下期关注点</h2>
+  <p class="section-note">优先列未来 1—2 周内有明确依据的节点；超出窗口但已确定日期的节点另列并注明。目标日期一律标注「目标，非承诺」。本表链接不进去重清单。</p>
+  <table class="watch"><thead><tr><th>时间</th><th>节点</th><th>依据与性质</th></tr></thead><tbody>
+    <tr><td>2026-12-31</td><td>CDISC 受控词表中文翻译（Chinese Translations of Controlled Terminology）公众审阅截止</td><td>CDISC 官网公开评审页，一手；页面给的是 <code>Comments Due By</code> 截止日，不是发布日。已在上期登记，本期复核仍在开放。</td></tr>
+    <tr><td>2027-01-08</td><td>CDISC TMF Implementation Guide v1.0 草案社区评审截止</td><td>CDISC 官网，一手；草案路径含 2026-11，非本周新发布；征求实质性缺口而非文字润色。</td></tr>
+    <tr><td>2027-01-15</td><td>CDE 关于 ICH Q3C(R10) 征求意见截止</td><td>CDE 12-10 通知页，一手；与统计编程相关性低，本期未收条目，仅登记节点。</td></tr>
+    <tr><td>2027-03 / 10（计划）</td><td>FDA Study Data Technical Conformance Guide 下一次更新窗口</td><td>4.2 整理的一手口径：FDA 计划每年 3 月与 10 月发布 TCG 更新；现行 v6.3（2026-10）。<b>计划，非承诺</b>。</td></tr>
+    <tr><td>2027-06-08</td><td>ICH M11（含模板与技术规范）/ M15 在中国开始适用</td><td>NMPA 2026 年第 118 / 119 号公告，一手；1.1 已收。超出 1—2 周窗口，作为长期节点另列；具体技术规范文本待药审中心公布。</td></tr>
+    <tr><td>待定（未给日期）</td><td>FDA CDER-CBER Joint Action Plan v2.5 内容核验；EMA CHMP 12 月会议纪要</td><td>4.1 PDF 本次下载失败、内容未核验；EMA 会议要点自述「纪要将随后公布」。均为<b>目标，非承诺</b>，下期按窗口补检。</td></tr>
+  </tbody></table>
+</section>
+
+<footer>
+  <p>本期共收录 <b>19 条</b>（跨期补录 <b>0 条</b>）　|　生成时间 2026-12-15 09:50 CST　|　常规窗口 2026-12-09 — 2026-12-15（含运行当日，至检索截止时刻）　|　跨期补检：空区间</p>
+  <p>口径说明：下文「来源 + 日期」「一句话要点」为可回溯到原文的事实；「为什么对 SAS 临床统计编程有用」及 TL;DR 均为编者判断与建议，不是原文结论。媒体转述、企业新闻稿、厂商方案、厂商技术稿、公众号作者解读、观点文、未经同行评议的预印本、草案与征求意见稿均已逐条标注。本报告不含个股买卖或投资操作建议，不含任何内部信息或凭据。</p>
+  <p><b>声明</b>：本简报是对公开资料的摘要、判断与链接汇编，不含原文全文，版权归原作者及来源网站所有。摘要由 AI 概括、取舍由编者判断；如需准确信息请阅读原文，尤其标注「需核实原文」「厂商稿」「企业自述」「预印本」「草案」「状态核实」「目标日期，非承诺」「转载日 ≠ 发布日」的条目。</p>
+</footer>
+</div>
+</body>
+</html>
